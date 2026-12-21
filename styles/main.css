@@ -78,76 +78,104 @@ input[type=range] {
   background:#3fb950;
   transition:width .08s linear, background-color .15s ease}
 
-#death-modal {
+.modal-overlay {
   position:fixed;
   inset:0;
-  background:rgba(5,8,12,.76);
+  background:rgba(5,8,12,.82);
   display:none;
   align-items:center;
   justify-content:center;
   z-index:25}
 
-#death-modal.open {
+.modal-overlay.open {
   display:flex}
 
 .modal-box {
   background:#0d1117;
-  border:1px solid #ff7b72;
-  padding:24px 32px;
+  border:1px solid #30363d;
+  padding:24px 30px;
   text-align:center;
   display:flex;
   flex-direction:column;
-  gap:14px;
-  min-width:280px;
-  box-shadow:0 12px 36px rgba(0,0,0,.75)}
+  gap:16px;
+  min-width:340px;
+  max-width:560px;
+  box-shadow:0 12px 36px rgba(0,0,0,.82)}
+
+#death-modal .modal-box {
+  border-color:#ff7b72}
 
 .modal-title {
   font-size:20px;
   font-weight:bold;
-  color:#ff7b72;
+  color:#58a6ff;
   letter-spacing:1px}
+
+#death-modal .modal-title {
+  color:#ff7b72}
 
 .modal-stats {
   font-size:13px;
   color:#c9d1d9;
   line-height:1.6}
 
-.modal-btn {
-  margin-top:4px;
-  padding:9px 18px;
-  background:#21262d;
+.hero-cards {
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:10px}
+
+.hero-card {
+  background:#161b22;
+  border:1px solid #30363d;
+  padding:12px 10px;
   color:#e6edf3;
-  border:1px solid #ff7b72;
+  font-family:monospace;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  transition:border-color .12s ease, background-color .12s ease}
+
+.hero-card:hover {
+  background:#1c2128;
+  border-color:#8b949e}
+
+.hero-card.selected {
+  background:#1b2330;
+  border-color:#58a6ff;
+  box-shadow:0 0 0 1px #58a6ff}
+
+.hero-card-name {
+  font-size:14px;
+  font-weight:bold;
+  color:#f0f6fc}
+
+.hero-card-desc {
+  font-size:11px;
+  color:#8b949e;
+  line-height:1.45}
+
+.modal-btn {
+  padding:10px 20px;
+  background:#238636;
+  color:#ffffff;
+  border:1px solid #2ea043;
   font-family:monospace;
   font-size:14px;
   font-weight:bold;
   cursor:pointer}
 
 .modal-btn:hover {
+  background:#2ea043}
+
+#death-modal .modal-btn {
+  background:#21262d;
+  color:#e6edf3;
+  border-color:#ff7b72}
+
+#death-modal .modal-btn:hover {
   background:#ff7b72;
   color:#0d1117}
 
-  .hero-switch {
-  display:flex;
-  gap:6px;
-  pointer-events:auto;
-  padding-top:4px;
-  border-top:1px solid #21262d}
-
-.hero-btn {
-  flex:1;
-  padding:4px 8px;
-  background:#161b22;
-  color:#8b949e;
-  border:1px solid #30363d;
-  font-family:monospace;
-  font-size:12px;
-  cursor:pointer}
-
-.hero-btn.active {
-  background:#21262d;
-  color:#ff79c6;
-  border-color:#ff79c6;
-  font-weight:bold}
-
-#error { position: fixed; inset: 25% 10% auto; padding: 20px; background: #261419; border: 1px solid #ff7b72; color: #ffb4ab; z-index: 20; white-space: pre-wrap; }
+#error { position: fixed; inset: 25% 10% auto; padding: 20px; background: #261419; border: 1px solid #ff7b72; color: #ffb4ab; z-index: 30; white-space: pre-wrap; }

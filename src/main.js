@@ -38,8 +38,9 @@ import {
 
 export function startGame(doc = document, target = window) {
   const hud = createHud(doc);
-  let gpu, input, loop, unbindCell, unbindRestart;
+  let gpu, input, loop, unbindCell, unbindStart, unbindRestart;
   let disposed = false;
+  let isStarted = false;
   let isDead = false;
   const resize = () => {
     surface.resize(target.innerWidth, target.innerHeight);
@@ -53,6 +54,7 @@ export function startGame(doc = document, target = window) {
     loop?.stop();
     input?.dispose();
     unbindCell?.();
+    unbindStart?.();
     unbindRestart?.();
     gpu?.dispose();
     target.removeEventListener('resize', resize);
@@ -75,32 +77,28 @@ export function startGame(doc = document, target = window) {
       config.CELL = Math.max(4, Math.min(20, Math.round(value) || 10));
       resize();
     });
-    unbindRestart = hud.bindRestart(() => {
-      if (!isDead) return;
-      isDead = false;
-      state.player.inv = 0;
-      resetProgress(state);
-      hud.hideDeath();
-      hud.update(state.player, surface, false);
-    });
-
-    let unbindHero;
-    // ... внутри try после unbindRestart:
-    unbindHero = hud.bindHero(hero => {
-      if (state.player.hero === hero && !isDead) return;
+    unbindStart = hud.bindStart(hero => {
+      isStarted = true;
       isDead = false;
       resetProgress(state, hero);
-      hud.setHero(hero);
+      hud.update(state.player, surface, false);
+    });
+    unbindRestart = hud.bindRestart(hero => {
+      if (!isDead) return;
+      isDead = false;
+      resetProgress(state, hero);
       hud.hideDeath();
       hud.update(state.player, surface, false);
     });
-    // и в dispose(): unbindHero?.();
-
     hud.update(state.player, surface, false);
     loop = createGameLoop({
       onFps: value => hud.setFps(value),
       update(dt, wind) {
-        if (isDead) return false;
+        if (!isStarted || isDead) {
+          emitAmbient(world, state.player, effects, surface);
+          effects.updateParticles(dt, wind);
+          return false;
+        }
         const water = updateGame(state, input.state, effects, dt, wind);
         emitAmbient(world, state.player, effects, surface);
         hud.update(state.player, surface, water);

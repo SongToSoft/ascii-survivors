@@ -1,21 +1,27 @@
-import {
-  COS30
-} from '../../config.js';
-
 export function createDrawKnight(rasterizer, pl) {
   const {
-    pCell,
-    pBone
+    pCell: rawCell,
+    pBone: rawBone
   } = rasterizer;
 
   function drawKnight(cx, cy, w, tm, wat) {
+    // Частое красное мигание всего персонажа при получении урона
+    const flash = pl.inv > 0 && Math.floor(pl.inv * 24) % 2 === 1;
+    const tintR = r => (flash ? Math.min(255, r * 0.45 + 195) : r);
+    const tintG = g => (flash ? g * 0.25 : g);
+    const tintB = b => (flash ? b * 0.25 : b);
+
+    const pCell = (wx, wy, wz, rx, ry, r, g, b, cx0, cy0, ci, sh = false) =>
+      rawCell(wx, wy, wz, rx, ry, tintR(r), tintG(g), tintB(b), cx0, cy0, ci, sh);
+    const pBone = (x1, y1, z1, x2, y2, z2, r1, r2, r, g, b, cx0, cy0, ci, sh = false) =>
+      rawBone(x1, y1, z1, x2, y2, z2, r1, r2, tintR(r), tintG(g), tintB(b), cx0, cy0, ci, sh);
+
     const {
       x,
       y,
       wp,
       fc
     } = pl, c = Math.cos(fc), s = Math.sin(fc), sub = wat ? -2.8 : 0;
-    const hurt = pl.inv > 0.25 ? 1 : 0;
     const st = Math.sin(wp) * 6.5,
       lL = Math.max(0, Math.cos(wp)) * 3.6,
       lR = Math.max(0, -Math.cos(wp)) * 3.6;
@@ -26,7 +32,7 @@ export function createDrawKnight(rasterizer, pl) {
       kLy = hLy + s * (st * .65 + 1.3),
       fLx = hLx + c * st,
       fLy = hLy + s * st;
-    pBone(hLx, hLy, 16.5 + sub, kLx, kLy, 9.5 + lL + sub, 2.2, 1.6, 112 + hurt * 90, 124 - hurt * 40, 146 - hurt * 50, cx, cy, 11, !wat);
+    pBone(hLx, hLy, 16.5 + sub, kLx, kLy, 9.5 + lL + sub, 2.2, 1.6, 112, 124, 146, cx, cy, 11, !wat);
     pCell(kLx + c * .8, kLy + s * .8, 9.5 + lL + sub, 1.5, 1.5, 205, 216, 238, cx, cy, 13);
     pBone(kLx, kLy, 9.5 + lL + sub, fLx, fLy, 2 + lL * .6 + sub, 1.6, 1.3, 94, 106, 128, cx, cy, 12);
     pBone(fLx, fLy, 1.4 + lL * .6 + sub, fLx + c * 3.5, fLy + s * 3.5, 1 + lL * .6 + sub, 1.4, 1, 78, 88, 108, cx, cy, 12);
@@ -37,7 +43,7 @@ export function createDrawKnight(rasterizer, pl) {
       kRy = hRy - s * (st * .65) + s * 1.3,
       fRx = hRx - c * st,
       fRy = hRy - s * st;
-    pBone(hRx, hRy, 16.5 + sub, kRx, kRy, 9.5 + lR + sub, 2.2, 1.6, 112 + hurt * 90, 124 - hurt * 40, 146 - hurt * 50, cx, cy, 11, !wat);
+    pBone(hRx, hRy, 16.5 + sub, kRx, kRy, 9.5 + lR + sub, 2.2, 1.6, 112, 124, 146, cx, cy, 11, !wat);
     pCell(kRx + c * .8, kRy + s * .8, 9.5 + lR + sub, 1.5, 1.5, 205, 216, 238, cx, cy, 13);
     pBone(kRx, kRy, 9.5 + lR + sub, fRx, fRy, 2 + lR * .6 + sub, 1.6, 1.3, 94, 106, 128, cx, cy, 12);
     pBone(fRx, fRy, 1.4 + lR * .6 + sub, fRx + c * 3.5, fRy + s * 3.5, 1 + lR * .6 + sub, 1.4, 1, 78, 88, 108, cx, cy, 12);
@@ -55,7 +61,7 @@ export function createDrawKnight(rasterizer, pl) {
       pCell(bx, by, 7.6 + sub, 1.1, 1.1, 238, 198, 82, cx, cy, 12);
     }
 
-    pBone(x, y, 17.8 + sub, x, y, 27.5 + sub, 3.5, 4.7, Math.min(255, 182 + hurt * 70), 196 - hurt * 60, 220 - hurt * 70, cx, cy, 13);
+    pBone(x, y, 17.8 + sub, x, y, 27.5 + sub, 3.5, 4.7, 182, 196, 220, cx, cy, 13);
     pBone(x + c * 2.9, y + s * 2.9, 21.2 + sub, x + c * 3.3, y + s * 3.3, 25.8 + sub, 1.3, 1.8, 238, 200, 84, cx, cy, 14);
     pBone(x, y, 27.2 + sub, x, y, 28.2 + sub, 3.2, 2.4, 235, 196, 82, cx, cy, 13);
 
@@ -86,10 +92,15 @@ export function createDrawKnight(rasterizer, pl) {
     pBone(shX + c * 1.3, shY + s * 1.3, 15.5 + sub, shX + c * 1.3, shY + s * 1.3, 23 + sub, .7, .7, 244, 206, 86, cx, cy, 14);
     pBone(shX + c * 1.3 - s * 2, shY + s * 1.3 + c * 2, 19.5 + sub, shX + c * 1.3 + s * 2, shY + s * 1.3 - c * 2, 19.5 + sub, .7, .7, 244, 206, 86, cx, cy, 14);
 
+    // Прогрессия уровня рыцаря: большая амплитуда замаха и удлинённый клинок
+    const lvlBonus = Math.min(10, Math.max(0, (pl.lvl || 1) - 1));
+    const swingAmp = 0.68 + lvlBonus * 0.065;
+    const bladeLen = 29 + lvlBonus * 1.4;
+
     const swPhase = pl.sw * 5.2,
       swSin = Math.sin(swPhase),
       swVel = Math.cos(swPhase),
-      swA = fc - 0.38 + swSin * 0.68,
+      swA = fc - 0.38 + swSin * swingAmp,
       sc = Math.cos(swA),
       ss = Math.sin(swA);
     const sRx = x + s * 5.6,
@@ -108,12 +119,12 @@ export function createDrawKnight(rasterizer, pl) {
     const gX = hndRx + sc * 2.6,
       gY = hndRy + ss * 2.6;
     pBone(gX - ss * 4, gY + sc * 4, 20.5 + sub, gX + ss * 4, gY - sc * 4, 20.5 + sub, .9, .9, 242, 202, 84, cx, cy, 13);
-    pBone(gX, gY, 20.6 + sub, hndRx + sc * 29, hndRy + ss * 29, 26.4 + sub, 1.7, .5, 246, 250, 255, cx, cy, 14);
+    pBone(gX, gY, 20.6 + sub, hndRx + sc * bladeLen, hndRy + ss * bladeLen, 26.4 + sub, 1.7, .5, 246, 250, 255, cx, cy, 14);
 
-    // Дуга удара мечом при активном взмахе вперёд (swVel > 0.15)
+    // Дуга удара мечом (расширяется пропорционально амплитуде и длине клинка)
     if (swVel > 0.15) {
-      const arcSteps = 7;
-      const trailSpan = 0.85 * swVel;
+      const arcSteps = 7 + Math.floor(lvlBonus * 0.4);
+      const trailSpan = (0.85 + lvlBonus * 0.08) * swVel;
       for (let i = 1; i <= arcSteps; i++) {
         const t = i / arcSteps;
         const fade = (1 - t) * swVel;
@@ -121,11 +132,11 @@ export function createDrawKnight(rasterizer, pl) {
         const pc = Math.cos(prevA),
           ps = Math.sin(prevA);
         const rIn = 14 + t * 5,
-          rOut = 30.5 - t * 2.5;
+          rOut = (bladeLen + 1.5) - t * 2.5;
         const zArc = 24.5 + sub - t * 1.8;
         const lum = 0.35 + fade * 0.65;
         const ch = fade > 0.55 ? 13 : (fade > 0.3 ? 10 : 6);
-        pBone(
+        rawBone(
           hndRx + pc * rIn, hndRy + ps * rIn, zArc,
           hndRx + pc * rOut, hndRy + ps * rOut, zArc + 1.2,
           1.3 * fade + 0.3, 0.5 * fade + 0.2,
@@ -133,34 +144,6 @@ export function createDrawKnight(rasterizer, pl) {
           cx, cy, ch
         );
       }
-    }
-
-    // Полоска здоровья (HP Bar) над головой рыцаря
-    const maxHp = pl.maxHp || 100;
-    const hpRatio = Math.max(0, Math.min(1, pl.hp / maxHp));
-    const barZ = 42.5 + sub;
-    const halfSpan = 8.5;
-    // Горизонтальная ось вдоль экрана в изометрии: dx = +0.5/COS30, dy = -0.5/COS30
-    const axis = 0.5 / COS30;
-
-    // Тёмная подложка полоски HP
-    pBone(
-      x - halfSpan * axis, y + halfSpan * axis, barZ,
-      x + halfSpan * axis, y - halfSpan * axis, barZ,
-      1.35, 1.35, 26, 30, 38, cx, cy, 12
-    );
-
-    // Заполненная часть полоски HP (зелёный -> жёлтый -> красный)
-    if (hpRatio > 0.01) {
-      const fillEnd = -halfSpan + halfSpan * 2 * hpRatio;
-      const hr = hpRatio > 0.5 ? Math.round(48 + (1 - hpRatio) * 410) : 244;
-      const hg = hpRatio > 0.5 ? 228 : Math.round(52 + hpRatio * 350);
-      const hb = hpRatio > 0.5 ? 88 : 54;
-      pBone(
-        x - halfSpan * axis, y + halfSpan * axis, barZ + 0.3,
-        x + fillEnd * axis, y - fillEnd * axis, barZ + 0.3,
-        0.95, 0.95, hr, hg, hb, cx, cy, 14
-      );
     }
   }
   return drawKnight;

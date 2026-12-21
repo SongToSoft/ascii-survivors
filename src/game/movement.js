@@ -33,7 +33,11 @@ export function updateMovement(state, inp, effects, dt) {
   }
   pl.x += pl.vx * dt;
   pl.y += pl.vy * dt;
-  pl.sw += dt;
+
+  // Скорость взмаха мечом у рыцаря растёт с уровнем (+12% за уровень, до x2.5)
+  const swingSpeedMul = pl.hero === 'knight' ? Math.min(2.5, 1 + (pl.lvl - 1) * 0.12) : 1;
+  pl.sw += dt * swingSpeedMul;
+
   if (pl.inv > 0) pl.inv -= dt;
 
   effects.updateTrails(dt);

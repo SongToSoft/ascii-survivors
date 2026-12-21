@@ -133,26 +133,25 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
       }
     }
 
-    // Отрисовка огненных стен мага
+    // Отрисовка огненных стен мага (масштабируются по ширине, толщине и высоте с уровнем)
     for (let w = 0; w < fireWalls.length; w++) {
       const fw = fireWalls[w];
       const fade = Math.min(1, fw.life * 2.2);
-      const cols = Math.max(7, Math.floor((fw.halfLen * 2) / 5.5));
+      const hScale = fw.heightScale || 1;
+      const thickScale = (fw.thickness || 9.5) / 9.5;
+      const cols = Math.max(7, Math.floor((fw.halfLen * 2) / 5.0));
       for (let k = 0; k <= cols; k++) {
         const u = (k / cols) * 2 - 1;
         const fx = fw.x + fw.px * u * fw.halfLen;
         const fy = fw.y + fw.py * u * fw.halfLen;
         const flicker = Math.sin(tm * 19 + k * 1.9 + fw.x * 0.2) * 0.5 + 0.5;
-        const h = (15 + flicker * 11) * fade;
+        const h = (15 + flicker * 11) * fade * hScale;
         const swayX = wind.x * (2.2 + flicker * 1.8);
         const swayY = wind.y * (2.2 + flicker * 1.8);
 
-        // Тлеющая полоса углей у земли
-        pCell(fx, fy, 0.8, 3.2 * fade, 3.2 * fade, 190, 46, 18, px, py, 10);
-        // Основной оранжево-красный столб пламени
-        pBone(fx, fy, 1.5, fx + swayX * 0.6, fy + swayY * 0.6, h * 0.65, 2.7 * fade, 1.8 * fade, 255, 96, 22, px, py, 13);
-        // Яркий жёлтый язык огня на вершине
-        pBone(fx + swayX * 0.6, fy + swayY * 0.6, h * 0.6, fx + swayX, fy + swayY, h, 1.6 * fade, 0.4, 255, 222, 74, px, py, 14);
+        pCell(fx, fy, 0.8, 3.2 * fade * thickScale, 3.2 * fade * thickScale, 190, 46, 18, px, py, 10);
+        pBone(fx, fy, 1.5, fx + swayX * 0.6, fy + swayY * 0.6, h * 0.65, 2.7 * fade * thickScale, 1.8 * fade * thickScale, 255, 96, 22, px, py, 13);
+        pBone(fx + swayX * 0.6, fy + swayY * 0.6, h * 0.6, fx + swayX, fy + swayY, h, 1.6 * fade * thickScale, 0.4, 255, 222, 74, px, py, 14);
       }
     }
 

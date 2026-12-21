@@ -24,21 +24,23 @@ export function updateEnemies(state, effects, dt) {
 
   const isNinja = pl.hero === 'ninja';
   const isMage = pl.hero === 'mage';
+  const lvlBonus = Math.min(10, Math.max(0, (pl.lvl || 1) - 1));
 
-  // Параметры активного лезвия меча (для рыцаря)
+  // Параметры активного лезвия меча рыцаря (синхронизированы с knight.js)
+  const swingAmp = 0.68 + lvlBonus * 0.065;
   const swPhase = pl.sw * 5.2;
   const swVel = Math.cos(swPhase);
   const isSwinging = !isNinja && !isMage && swVel > 0.15;
-  const bladeAngle = pl.fc - 0.38 + Math.sin(swPhase) * 0.68;
-  const swordReach = Math.max(36, pl.rng);
+  const bladeAngle = pl.fc - 0.38 + Math.sin(swPhase) * swingAmp;
+  const swordReach = Math.max(36, pl.rng) + lvlBonus * 2.2;
 
-  // Анимация и автоматический бросок сюрикенов (для эльфийской ниндзя)
+  // Эльфийка-ниндзя: с каждым уровнем бросает больше сюрикенов веером и быстрее перезаряжается
   if (pl.throwAnim > 0) pl.throwAnim = Math.max(0, pl.throwAnim - dt * 3.8);
   if (isNinja) {
     pl.throwT -= dt;
     if (pl.throwT <= 0 && enemies.length > 0) {
       let nearest = null;
-      let bestD2 = 240 * 240;
+      let bestD2 = (240 + lvlBonus * 12) ** 2;
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
         const dx = e.x - pl.x,
@@ -50,34 +52,35 @@ export function updateEnemies(state, effects, dt) {
         }
       }
       if (nearest) {
-        pl.throwT = Math.max(0.24, 0.56 - pl.lvl * 0.025);
+        pl.throwT = Math.max(0.20, 0.56 - lvlBonus * 0.032);
         pl.throwAnim = 1.0;
         const baseAng = Math.atan2(nearest.y - pl.y, nearest.x - pl.x);
         pl.fc = baseAng;
-        const count = pl.lvl >= 6 ? 3 : (pl.lvl >= 3 ? 2 : 1);
-        const spread = 0.18;
+        // 1 сюрикен на 1 ур., далее +1 каждые 2 уровня (до 6 штук за бросок)
+        const count = Math.min(6, 1 + Math.floor(pl.lvl / 2));
+        const spread = Math.min(0.22, 0.14 + count * 0.012);
         for (let k = 0; k < count; k++) {
           const ang = baseAng + (k - (count - 1) * 0.5) * spread;
           shurikens.push({
             x: pl.x + Math.cos(ang) * 8,
             y: pl.y + Math.sin(ang) * 8,
-            vx: Math.cos(ang) * 285,
-            vy: Math.sin(ang) * 285,
+            vx: Math.cos(ang) * (285 + lvlBonus * 8),
+            vy: Math.sin(ang) * (285 + lvlBonus * 8),
             spin: Math.random() * 6.28,
-            life: 0.95
+            life: 1.0
           });
         }
       }
     }
   }
 
-  // Призыв огненной стены (для мага)
+  // Маг: с ростом уровня ставит значительно более широкие, толстые и долговечные огненные стены
   if (pl.castAnim > 0) pl.castAnim = Math.max(0, pl.castAnim - dt * 2.6);
   if (isMage) {
     pl.castT -= dt;
     if (pl.castT <= 0 && enemies.length > 0) {
       let nearest = null;
-      let bestD2 = 220 * 220;
+      let bestD2 = (220 + lvlBonus * 14) ** 2;
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
         const dx = e.x - pl.x,
@@ -89,26 +92,33 @@ export function updateEnemies(state, effects, dt) {
         }
       }
       if (nearest) {
-        pl.castT = Math.max(0.95, 1.85 - pl.lvl * 0.08);
+        pl.castT = Math.max(0.85, 1.85 - lvlBonus * 0.09);
         pl.castAnim = 1.0;
         const ang = Math.atan2(nearest.y - pl.y, nearest.x - pl.x);
         pl.fc = ang;
-        const dist = Math.min(115, Math.max(38, Math.sqrt(bestD2) * 0.82));
+        const dist = Math.min(130, Math.max(38, Math.sqrt(bestD2) * 0.82));
         const wx = pl.x + Math.cos(ang) * dist;
         const wy = pl.y + Math.sin(ang) * dist;
-        // Огненная стена ставится поперёк пути врагов
-        const halfLen = 28 + Math.min(26, pl.lvl * 4);
+
+        // Ширина, толщина и высота стены масштабируются с уровнем мага
+        const halfLen = 28 + lvlBonus * 9.5;
+        const thickness = 9.5 + lvlBonus * 0.8;
+        const heightScale = 1 + lvlBonus * 0.08;
+        const duration = 3.6 + lvlBonus * 0.35;
+
         fireWalls.push({
           x: wx,
           y: wy,
-          px: -Math.sin(ang), // направляющий вектор вдоль стены
+          px: -Math.sin(ang),
           py: Math.cos(ang),
           halfLen,
-          life: 3.6 + Math.min(2.0, pl.lvl * 0.2),
-          maxLife: 3.6 + Math.min(2.0, pl.lvl * 0.2),
+          thickness,
+          heightScale,
+          life: duration,
+          maxLife: duration,
           sparkT: 0
         });
-        spawnParts(wx, wy, 12, 10, 255, 145, 42, 13);
+        spawnParts(wx, wy, 12, 12 + lvlBonus, 255, 145, 42, 13);
       }
     }
   }
@@ -123,9 +133,9 @@ export function updateEnemies(state, effects, dt) {
     }
     fw.sparkT -= dt;
     if (fw.sparkT <= 0) {
-      fw.sparkT = 0.14;
+      fw.sparkT = 0.12;
       const off = (Math.random() * 2 - 1) * fw.halfLen;
-      spawnParts(fw.x + fw.px * off, fw.y + fw.py * off, 18, 2, 255, 168, 48, 12);
+      spawnParts(fw.x + fw.px * off, fw.y + fw.py * off, 18 * (fw.heightScale || 1), 2, 255, 168, 48, 12);
     }
   }
 
@@ -146,7 +156,7 @@ export function updateEnemies(state, effects, dt) {
       const e = enemies[i];
       const dx = e.x - sh.x,
         dy = e.y - sh.y;
-      if (dx * dx + dy * dy <= 110) {
+      if (dx * dx + dy * dy <= 115) {
         hitIndex = i;
         break;
       }
@@ -240,7 +250,7 @@ export function updateEnemies(state, effects, dt) {
       }
     }
 
-    // Проверка попадания в огненную стену мага
+    // Проверка попадания в огненную стену мага (с учётом увеличенной толщины стены)
     let burned = false;
     for (let w = 0; w < fireWalls.length; w++) {
       const fw = fireWalls[w];
@@ -249,7 +259,7 @@ export function updateEnemies(state, effects, dt) {
       const along = rx * fw.px + ry * fw.py;
       if (Math.abs(along) <= fw.halfLen + 5) {
         const perp = -rx * fw.py + ry * fw.px;
-        if (Math.abs(perp) <= 9.5) {
+        if (Math.abs(perp) <= (fw.thickness || 9.5)) {
           burned = true;
           break;
         }
@@ -260,7 +270,7 @@ export function updateEnemies(state, effects, dt) {
     if (!burned && isSwinging && d <= swordReach) {
       const toEnemyAngle = Math.atan2(e.y - pl.y, e.x - pl.x);
       const diff = Math.abs(normAngle(toEnemyAngle - bladeAngle));
-      const hitCone = 0.28 + Math.min(0.35, 6 / d);
+      const hitCone = 0.28 + lvlBonus * 0.02 + Math.min(0.35, 6 / d);
       if (diff <= hitCone) {
         hitBySword = true;
       }
