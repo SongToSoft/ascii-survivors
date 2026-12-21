@@ -1,0 +1,9 @@
+{
+  "name": "ascii-survivors-refactored",
+  "version": "19.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-tests.mjs"
+  }
+}

@@ -1,0 +1,195 @@
+import {
+  terrain
+} from '../world/terrain.js';
+import {
+  createRasterizer
+} from './rasterizer.js';
+import {
+  drawGround
+} from './ground.js';
+import {
+  createGrassRenderer
+} from './grass.js';
+import {
+  createDrawKnight
+} from './models/knight.js';
+import {
+  createDrawNinja
+} from './models/ninja.js';
+import {
+  createDrawMage
+} from './models/mage.js';
+import {
+  createDrawZombie
+} from './models/zombie.js';
+import {
+  createDrawBat
+} from './models/bat.js';
+import {
+  createDrawTree
+} from './models/tree.js';
+import {
+  createDrawBoulder
+} from './models/boulder.js';
+
+/** CPU-отрисовка сцены. Не изменяет состояние игровой симуляции. */
+export function createSceneRenderer(surface, CFG, state, world, effects) {
+  const pl = state.player,
+    {
+      enemies,
+      gems,
+      shurikens,
+      fireWalls
+    } = state,
+    {
+      props,
+      torches
+    } = world,
+    {
+      parts,
+      ripples,
+      trails
+    } = effects;
+  const rasterizer = createRasterizer(surface),
+    {
+      pCell,
+      pBone
+    } = rasterizer;
+  const drawTallGrass = createGrassRenderer(surface, CFG, rasterizer);
+  const drawKnight = createDrawKnight(rasterizer, pl),
+    drawNinja = createDrawNinja(rasterizer, pl),
+    drawMage = createDrawMage(rasterizer, pl),
+    drawZombie = createDrawZombie(rasterizer, pl),
+    drawBat = createDrawBat(rasterizer, pl);
+  const drawTree = createDrawTree(rasterizer),
+    drawBoulder = createDrawBoulder(rasterizer);
+
+  const vTorch = [];
+  const aRip = [];
+  const activeTrails = [];
+
+  return function render(wind, tm, pWat) {
+    const {
+      canvas: cv,
+      zoom,
+      zBuf
+    } = surface;
+    zBuf.fill(-10000);
+    const vRad = (Math.hypot(cv.width, cv.height) * .72) / zoom + 110;
+    const vRad2 = vRad * vRad;
+    const px = pl.x,
+      py = pl.y;
+
+    vTorch.length = 0;
+    for (let i = 0; i < torches.length; i++) {
+      const t = torches[i],
+        dx = t.x - px,
+        dy = t.y - py;
+      if (dx * dx + dy * dy <= vRad2) vTorch.push(t);
+    }
+
+    aRip.length = 0;
+    for (let i = 0; i < ripples.length; i++) {
+      const r = ripples[i];
+      if (!r.a) continue;
+      const dx = r.x - px,
+        dy = r.y - py;
+      if (dx * dx + dy * dy <= vRad2) aRip.push(r);
+    }
+
+    activeTrails.length = 0;
+    for (let i = 0; i < trails.length; i++) {
+      const tr = trails[i];
+      if (!tr.a) continue;
+      const dx = tr.x - px,
+        dy = tr.y - py;
+      if (dx * dx + dy * dy <= vRad2) activeTrails.push(tr);
+    }
+
+    drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrails);
+    drawTallGrass(px, py, wind, tm, vTorch, activeTrails);
+
+    for (let i = 0; i < props.length; i++) {
+      const o = props[i],
+        dx = o.x - px,
+        dy = o.y - py;
+      if (dx * dx + dy * dy > vRad2) continue;
+      if (o.t === 'tree') {
+        drawTree(o, px, py, wind, tm);
+      } else drawBoulder(o, px, py);
+    }
+    for (let i = 0; i < vTorch.length; i++) {
+      const t = vTorch[i];
+      pBone(t.x, t.y, 0, t.x, t.y, 16, 1.6, 1.4, 108, 70, 42, px, py, 9, true);
+      pBone(t.x, t.y, 16.5, t.x + wind.x * 1.8, t.y + wind.y * 1.8, 21 + Math.sin(tm * 16 + t.x) * .8, 2, .7, 255, 190, 58, px, py, 14);
+    }
+    for (let i = 0; i < gems.length; i++) {
+      const g = gems[i],
+        dx = g.x - px,
+        dy = g.y - py;
+      if (dx * dx + dy * dy <= vRad2) {
+        const bob = Math.sin(tm * 5 + g.x) * 1.5;
+        pBone(g.x, g.y, 3.5 + bob, g.x, g.y, 7.5 + bob, 1.2, 1.2, 85, 240, 255, px, py, 12, true);
+      }
+    }
+
+    // Отрисовка огненных стен мага
+    for (let w = 0; w < fireWalls.length; w++) {
+      const fw = fireWalls[w];
+      const fade = Math.min(1, fw.life * 2.2);
+      const cols = Math.max(7, Math.floor((fw.halfLen * 2) / 5.5));
+      for (let k = 0; k <= cols; k++) {
+        const u = (k / cols) * 2 - 1;
+        const fx = fw.x + fw.px * u * fw.halfLen;
+        const fy = fw.y + fw.py * u * fw.halfLen;
+        const flicker = Math.sin(tm * 19 + k * 1.9 + fw.x * 0.2) * 0.5 + 0.5;
+        const h = (15 + flicker * 11) * fade;
+        const swayX = wind.x * (2.2 + flicker * 1.8);
+        const swayY = wind.y * (2.2 + flicker * 1.8);
+
+        // Тлеющая полоса углей у земли
+        pCell(fx, fy, 0.8, 3.2 * fade, 3.2 * fade, 190, 46, 18, px, py, 10);
+        // Основной оранжево-красный столб пламени
+        pBone(fx, fy, 1.5, fx + swayX * 0.6, fy + swayY * 0.6, h * 0.65, 2.7 * fade, 1.8 * fade, 255, 96, 22, px, py, 13);
+        // Яркий жёлтый язык огня на вершине
+        pBone(fx + swayX * 0.6, fy + swayY * 0.6, h * 0.6, fx + swayX, fy + swayY, h, 1.6 * fade, 0.4, 255, 222, 74, px, py, 14);
+      }
+    }
+
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i],
+        dx = e.x - px,
+        dy = e.y - py;
+      if (dx * dx + dy * dy > vRad2) continue;
+      if (e.type === 'zombie') drawZombie(e, px, py, terrain(e.x, e.y) < -.22);
+      else drawBat(e, px, py);
+    }
+
+    if (pl.hero === 'ninja') {
+      drawNinja(px, py, wind, tm, pWat);
+    } else if (pl.hero === 'mage') {
+      drawMage(px, py, wind, tm, pWat);
+    } else {
+      drawKnight(px, py, wind, tm, pWat);
+    }
+
+    // Отрисовка вращающихся сюрикенов в полёте
+    for (let i = 0; i < shurikens.length; i++) {
+      const sh = shurikens[i];
+      const sc = Math.cos(sh.spin) * 3.8,
+        ss = Math.sin(sh.spin) * 3.8;
+      pBone(sh.x - sh.vx * 0.035, sh.y - sh.vy * 0.035, 20.5, sh.x, sh.y, 20.5, 0.4, 1.1, 165, 210, 255, px, py, 8);
+      pBone(sh.x - sc, sh.y - ss, 20.5, sh.x + sc, sh.y + ss, 20.5, 0.7, 0.7, 232, 242, 255, px, py, 14);
+      pBone(sh.x + ss, sh.y - sc, 20.5, sh.x - ss, sh.y + sc, 20.5, 0.7, 0.7, 232, 242, 255, px, py, 14);
+      pCell(sh.x, sh.y, 20.8, 1.1, 1.1, 195, 225, 255, px, py, 13);
+    }
+
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (!p.a) continue;
+      const dx = p.x - px,
+        dy = p.y - py;
+      if (dx * dx + dy * dy <= vRad2) pCell(p.x, p.y, p.z, 1, 1, p.r, p.g, p.b, px, py, p.ch, false);
+    }
+  };
+}

@@ -1,0 +1,17 @@
+import {
+  updateMovement
+} from './movement.js';
+import {
+  updateEnemies
+} from './enemies.js';
+import {
+  updateProgression
+} from './progression.js';
+/** Порядок систем совпадает с исходным игровым циклом. DOM и WebGL здесь не нужны. */
+export function updateGame(state, input, effects, dt, wind) {
+  const inWater = updateMovement(state, input, effects, dt);
+  updateEnemies(state, effects, dt);
+  updateProgression(state, dt);
+  effects.updateParticles(dt, wind);
+  return inWater;
+}

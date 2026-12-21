@@ -1,0 +1,148 @@
+import {
+  COS30,
+  CLEN
+} from '../config.js';
+import {
+  terrain,
+  fastSin
+} from '../world/terrain.js';
+
+export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrails) {
+  const {
+    cPx,
+    zoom,
+    gW,
+    gH,
+    pBuf32
+  } = surface;
+  const vLen = vTorch.length,
+    rLen = aRip.length,
+    tLen = activeTrails.length;
+  const sc = cPx / zoom,
+    iC = .5 / COS30,
+    dwxX = sc * iC,
+    dwyX = -sc * iC,
+    dwxY = sc,
+    dwyY = sc,
+    sSx = (-gW * .5) * sc,
+    sSy = (-gH * .5) * sc;
+  let rWx = pl.x + (sSx * iC + sSy),
+    rWy = pl.y + (sSy - sSx * iC);
+  const wStepX = (dwxX * wind.x + dwyX * wind.y) * .025,
+    wStepY = (dwxY * wind.x + dwyY * wind.y) * .025;
+  let rWPh = (rWx * wind.x + rWy * wind.y) * .025 - tm * 2.1;
+
+  // Предрасчёт радиусов кругов на воде
+  const ripRad = new Float32Array(rLen);
+  const ripMax2 = new Float32Array(rLen);
+  const ripAlpha = new Float32Array(rLen);
+  for (let ri = 0; ri < rLen; ri++) {
+    const rp = aRip[ri];
+    const rad = rp.t * 42;
+    ripRad[ri] = rad;
+    const mr = rad + 4.5;
+    ripMax2[ri] = rad < 76 ? mr * mr : -1;
+    ripAlpha[ri] = 1 - rp.t / rp.m;
+  }
+
+  // Предрасчёт квадратов радиусов следов
+  const trR2 = new Float32Array(tLen);
+  const trInvR2 = new Float32Array(tLen);
+  const trAlpha = new Float32Array(tLen);
+  for (let ti = 0; ti < tLen; ti++) {
+    const tr = activeTrails[ti];
+    const r2 = tr.r * tr.r;
+    trR2[ti] = r2;
+    trInvR2[ti] = 1 / r2;
+    trAlpha[ti] = 1 - tr.t / tr.m;
+  }
+
+  for (let gy = 0; gy < gH; gy++) {
+    let wx = rWx,
+      wy = rWy,
+      wPh = rWPh,
+      idx = gy * gW;
+    for (let gx = 0; gx < gW; gx++) {
+      const tv = terrain(wx, wy);
+      let light = CFG.AMB;
+      for (let ti = 0; ti < vLen; ti++) {
+        const tr = vTorch[ti],
+          dxT = wx - tr.x,
+          dyT = wy - tr.y,
+          d2 = dxT * dxT + dyT * dyT;
+        if (d2 < 36000) light += tr.I / (1 + d2 * .00022);
+      }
+      let r, g, b, ci;
+      if (tv < -.22) {
+        const df = Math.min(1, (-.22 - tv) * 3.2);
+        let rg = 0;
+        for (let ri = 0; ri < rLen; ri++) {
+          const max2 = ripMax2[ri];
+          if (max2 < 0) continue;
+          const rp = aRip[ri],
+            dxR = wx - rp.x,
+            dyR = wy - rp.y,
+            d2 = dxR * dxR + dyR * dyR;
+          if (d2 < max2) {
+            const df2 = Math.abs(Math.sqrt(d2) - ripRad[ri]);
+            if (df2 < 4.5) {
+              const v = ripAlpha[ri] * (1 - df2 * 0.2222);
+              if (v > rg) rg = v;
+            }
+          }
+        }
+        r = (38 - df * 12 + rg * 145) * light;
+        g = (104 - df * 26 + rg * 175) * light;
+        b = (166 - df * 24 + rg * 195) * light;
+        ci = rg > .22 ? (rg > .55 ? 8 : 5) : 4;
+      } else if (tv < .06) {
+        const gxI = (wx * .48) | 0,
+          gyI = (wy * .48) | 0;
+        let h = (gxI * 374761393 + gyI * 668265263) | 0;
+        h = (h ^ (h >> 13)) * 1274126177;
+        const gr = (((h ^ (h >> 16)) >>> 0) * 2.3283064e-10) * .35,
+          bl = (tv + .22) * 3.5714;
+        r = (88 + bl * 38 + gr * 28) * light;
+        g = (72 + bl * 30 + gr * 22) * light;
+        b = (52 + bl * 16 + gr * 14) * light;
+        ci = gr > .22 ? 2 : 0;
+      } else {
+        const ww = 0.6 + 0.4 * fastSin(wPh),
+          bx = ((wx + wind.x * ww * 1.4) * .54) | 0,
+          by = ((wy + wind.y * ww * 1.4) * .54) | 0;
+        let h = (bx * 374761393 + by * 668265263) | 0;
+        h = (h ^ (h >> 13)) * 1274126177;
+        const rnd = ((h ^ (h >> 16)) >>> 0) * 2.3283064e-10;
+        let trm = 0;
+        for (let ti = 0; ti < tLen; ti++) {
+          const tr = activeTrails[ti],
+            dx = wx - tr.x,
+            dy = wy - tr.y,
+            d2 = dx * dx + dy * dy;
+          if (d2 < trR2[ti]) {
+            const f = trAlpha[ti] * (1 - d2 * trInvR2[ti]);
+            if (f > trm) trm = f;
+          }
+        }
+        const edge = (tv - .06) * 8 > 1 ? 1 : (tv - .06) * 8;
+        const bl = (rnd > .12 ? ((rnd - .12) * 1.14) * (1 - trm * .65) : 0) * edge;
+        r = (50 + bl * 46 + ww * 5) * light;
+        g = (90 + bl * 86 + ww * 8) * light;
+        b = (46 + bl * 34) * light;
+        ci = (1 + bl * 6 + (light - CFG.AMB) * 4) | 0;
+      }
+      const ir = r > 255 ? 255 : (r < 0 ? 0 : r | 0);
+      const ig = g > 255 ? 255 : (g < 0 ? 0 : g | 0);
+      const ib = b > 255 ? 255 : (b < 0 ? 0 : b | 0);
+      const ic = ci >= CLEN ? CLEN - 1 : (ci < 0 ? 0 : ci);
+      pBuf32[idx] = ir | (ig << 8) | (ib << 16) | (ic << 24);
+      wx += dwxX;
+      wy += dwyX;
+      wPh += wStepX;
+      idx++;
+    }
+    rWx += dwxY;
+    rWy += dwyY;
+    rWPh += wStepY;
+  }
+}

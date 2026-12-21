@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ASCII Survivors 3D v19</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+<div id="hud">
+  <div class="row">FPS: <span id="fps" class="a">60</span> | Зум: <span class="a">2.85x</span></div>
+  <div class="row">HP: <span id="hp" class="h">100</span> | LVL: <span id="lvl" class="x">1</span> (<span id="xp">0/10</span>) | Убито: <span id="kl" class="a">0</span></div>
+  <div class="ctrl">
+    <span>Сетка:</span>
+    <input aria-label="Размер ASCII-сетки" id="grid-slider" type="range" min="4" max="20" step="1" value="10" />
+    <span id="cl" class="a">10px</span>
+  </div>
+</div>
+<canvas id="c"></canvas>
+<noscript>Для запуска игры необходимо включить JavaScript.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
