@@ -7,6 +7,27 @@ import {
   fastSin
 } from '../world/terrain.js';
 
+// Быстрый 2D интерполированный шум (Perlin/Value-подобный) для органической ряби на воде
+function hash2(ix, iy) {
+  let h = (ix * 374761393 + iy * 668265263) | 0;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) >>> 0) * 2.3283064e-10;
+}
+
+function waterNoise(x, y) {
+  const ix = Math.floor(x),
+    iy = Math.floor(y);
+  const fx = x - ix,
+    fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy);
+  const b = hash2(ix + 1, iy);
+  const c = hash2(ix, iy + 1);
+  const d = hash2(ix + 1, iy + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
 export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrails) {
   const {
     cPx,
@@ -31,6 +52,12 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
   const wStepX = (dwxX * wind.x + dwyX * wind.y) * .025,
     wStepY = (dwxY * wind.x + dwyY * wind.y) * .025;
   let rWPh = (rWx * wind.x + rWy * wind.y) * .025 - tm * 2.1;
+
+  // Сдвиги двух октав шума воды во времени
+  const nt1x = tm * 0.42,
+    nt1y = tm * 0.31;
+  const nt2x = -tm * 0.36,
+    nt2y = tm * 0.48;
 
   // Предрасчёт радиусов кругов на воде
   const ripRad = new Float32Array(rLen);
@@ -75,6 +102,13 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
       let r, g, b, ci;
       if (tv < -.22) {
         const df = Math.min(1, (-.22 - tv) * 3.2);
+
+        // Двухоктавный органический шум ряби на воде
+        const n1 = waterNoise(wx * 0.085 + nt1x, wy * 0.085 + nt1y);
+        const n2 = waterNoise(wx * 0.19 + nt2x, wy * 0.19 + nt2y);
+        const shimmer = (n1 * 0.65 + n2 * 0.35) * 2.0 - 1.0; // от -1 до +1
+        const crest = shimmer > 0.34 ? (shimmer - 0.34) * 1.52 : 0;
+
         let rg = 0;
         for (let ri = 0; ri < rLen; ri++) {
           const max2 = ripMax2[ri];
@@ -91,10 +125,10 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
             }
           }
         }
-        r = (38 - df * 12 + rg * 145) * light;
-        g = (104 - df * 26 + rg * 175) * light;
-        b = (166 - df * 24 + rg * 195) * light;
-        ci = rg > .22 ? (rg > .55 ? 8 : 5) : 4;
+        r = (38 - df * 12 + shimmer * 9 + crest * 24 + rg * 145) * light;
+        g = (104 - df * 26 + shimmer * 15 + crest * 36 + rg * 175) * light;
+        b = (166 - df * 24 + shimmer * 19 + crest * 44 + rg * 195) * light;
+        ci = rg > .22 ? (rg > .55 ? 8 : 5) : (crest > 0.42 ? 5 : (shimmer > -0.08 ? 4 : 3));
       } else if (tv < .06) {
         const gxI = (wx * .48) | 0,
           gyI = (wy * .48) | 0;

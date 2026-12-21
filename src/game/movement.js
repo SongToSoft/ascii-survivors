@@ -1,7 +1,51 @@
 import {
   terrain
 } from '../world/terrain.js';
-export function updateMovement(state, inp, effects, dt) {
+
+function resolvePropCollisions(pl, props) {
+  if (!props) return;
+  const pRad = 4.8; // Радиус хитбокса у ног персонажа
+
+  for (let i = 0; i < props.length; i++) {
+    const o = props[i];
+    // Быстрая проверка по ограничивающему квадрату (36 ед.)
+    if (Math.abs(pl.x - o.x) > 36 || Math.abs(pl.y - o.y) > 36) continue;
+
+    if (o.t === 'tree') {
+      const obsRad = 4.2 * o.sc;
+      const minDist = pRad + obsRad;
+      const dx = pl.x - o.x,
+        dy = pl.y - o.y,
+        d2 = dx * dx + dy * dy;
+      if (d2 < minDist * minDist) {
+        const d = Math.sqrt(d2) || 0.001;
+        const push = minDist - d;
+        pl.x += (dx / d) * push;
+        pl.y += (dy / d) * push;
+      }
+    } else if (o.lumps) {
+      // Проверка каждой глыбы в составе сложного валуна
+      for (let k = 0; k < o.lumps.length; k++) {
+        const l = o.lumps[k];
+        const lx = o.x + l.dx,
+          ly = o.y + l.dy;
+        const obsRad = (l.rx + l.ry) * 0.45;
+        const minDist = pRad + obsRad;
+        const dx = pl.x - lx,
+          dy = pl.y - ly,
+          d2 = dx * dx + dy * dy;
+        if (d2 < minDist * minDist) {
+          const d = Math.sqrt(d2) || 0.001;
+          const push = minDist - d;
+          pl.x += (dx / d) * push;
+          pl.y += (dy / d) * push;
+        }
+      }
+    }
+  }
+}
+
+export function updateMovement(state, world, inp, effects, dt) {
   const pl = state.player;
   const {
     addRipple,
@@ -33,6 +77,9 @@ export function updateMovement(state, inp, effects, dt) {
   }
   pl.x += pl.vx * dt;
   pl.y += pl.vy * dt;
+
+  // Разрешение коллизий со стволами деревьев и валунами
+  resolvePropCollisions(pl, world?.props);
 
   // Скорость взмаха мечом у рыцаря растёт с уровнем (+12% за уровень, до x2.5)
   const swingSpeedMul = pl.hero === 'knight' ? Math.min(2.5, 1 + (pl.lvl - 1) * 0.12) : 1;

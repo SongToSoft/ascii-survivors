@@ -99,7 +99,7 @@ export function startGame(doc = document, target = window) {
           effects.updateParticles(dt, wind);
           return false;
         }
-        const water = updateGame(state, input.state, effects, dt, wind);
+        const water = updateGame(state, world, input.state, effects, dt, wind);
         emitAmbient(world, state.player, effects, surface);
         hud.update(state.player, surface, water);
         if (state.player.hp <= 0) {

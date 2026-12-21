@@ -7,9 +7,10 @@ import {
 import {
   updateProgression
 } from './progression.js';
+
 /** Порядок систем совпадает с исходным игровым циклом. DOM и WebGL здесь не нужны. */
-export function updateGame(state, input, effects, dt, wind) {
-  const inWater = updateMovement(state, input, effects, dt);
+export function updateGame(state, world, input, effects, dt, wind) {
+  const inWater = updateMovement(state, world, input, effects, dt);
   updateEnemies(state, effects, dt);
   updateProgression(state, dt);
   effects.updateParticles(dt, wind);
