@@ -7,7 +7,6 @@ import {
   fastSin
 } from '../world/terrain.js';
 
-// Быстрый 2D интерполированный шум (Perlin/Value-подобный) для органической ряби на воде
 function hash2(ix, iy) {
   let h = (ix * 374761393 + iy * 668265263) | 0;
   h = (h ^ (h >> 13)) * 1274126177;
@@ -53,70 +52,109 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
     wStepY = (dwxY * wind.x + dwyY * wind.y) * .025;
   let rWPh = (rWx * wind.x + rWy * wind.y) * .025 - tm * 2.1;
 
-  // Сдвиги двух октав шума воды во времени
   const nt1x = tm * 0.42,
     nt1y = tm * 0.31;
   const nt2x = -tm * 0.36,
     nt2y = tm * 0.48;
 
-  // Предрасчёт радиусов кругов на воде
+  // Предрасчёт факелов в плоские типизированные массивы для быстрого AABB-отсечения
+  const tX = new Float32Array(vLen);
+  const tY = new Float32Array(vLen);
+  const tI = new Float32Array(vLen);
+  for (let ti = 0; ti < vLen; ti++) {
+    tX[ti] = vTorch[ti].x;
+    tY[ti] = vTorch[ti].y;
+    tI[ti] = vTorch[ti].I;
+  }
+
+  // Предрасчёт кругов на воде
+  const ripX = new Float32Array(rLen);
+  const ripY = new Float32Array(rLen);
   const ripRad = new Float32Array(rLen);
+  const ripMaxR = new Float32Array(rLen);
   const ripMax2 = new Float32Array(rLen);
   const ripAlpha = new Float32Array(rLen);
   for (let ri = 0; ri < rLen; ri++) {
     const rp = aRip[ri];
     const rad = rp.t * 42;
-    ripRad[ri] = rad;
     const mr = rad + 4.5;
+    ripX[ri] = rp.x;
+    ripY[ri] = rp.y;
+    ripRad[ri] = rad;
+    ripMaxR[ri] = mr;
     ripMax2[ri] = rad < 76 ? mr * mr : -1;
     ripAlpha[ri] = 1 - rp.t / rp.m;
   }
 
-  // Предрасчёт квадратов радиусов следов
+  // Предрасчёт следов
+  const trX = new Float32Array(tLen);
+  const trY = new Float32Array(tLen);
+  const trR = new Float32Array(tLen);
   const trR2 = new Float32Array(tLen);
   const trInvR2 = new Float32Array(tLen);
   const trAlpha = new Float32Array(tLen);
   for (let ti = 0; ti < tLen; ti++) {
     const tr = activeTrails[ti];
     const r2 = tr.r * tr.r;
+    trX[ti] = tr.x;
+    trY[ti] = tr.y;
+    trR[ti] = tr.r;
     trR2[ti] = r2;
     trInvR2[ti] = 1 / r2;
     trAlpha[ti] = 1 - tr.t / tr.m;
   }
+
+  // При сверхвысоком числе ячеек (мелкая сетка + зум) считаем плавный рельеф и свет факелов через 1 ячейку с линейной интерполяцией
+  const fastSample = gW * gH > 58000;
+  const amb = CFG.AMB;
 
   for (let gy = 0; gy < gH; gy++) {
     let wx = rWx,
       wy = rWy,
       wPh = rWPh,
       idx = gy * gW;
+
+    let cachedTv = 0;
+    let cachedLight = amb;
+
     for (let gx = 0; gx < gW; gx++) {
-      const tv = terrain(wx, wy);
-      let light = CFG.AMB;
-      for (let ti = 0; ti < vLen; ti++) {
-        const tr = vTorch[ti],
-          dxT = wx - tr.x,
-          dyT = wy - tr.y,
-          d2 = dxT * dxT + dyT * dyT;
-        if (d2 < 36000) light += tr.I / (1 + d2 * .00022);
+      let tv, light;
+      if (!fastSample || (gx & 1) === 0) {
+        tv = terrain(wx, wy);
+        light = amb;
+        for (let ti = 0; ti < vLen; ti++) {
+          const dxT = wx - tX[ti];
+          if (dxT > 190 || dxT < -190) continue;
+          const dyT = wy - tY[ti];
+          if (dyT > 190 || dyT < -190) continue;
+          const d2 = dxT * dxT + dyT * dyT;
+          if (d2 < 36000) light += tI[ti] / (1 + d2 * .00022);
+        }
+        cachedTv = tv;
+        cachedLight = light;
+      } else {
+        tv = cachedTv;
+        light = cachedLight;
       }
+
       let r, g, b, ci;
       if (tv < -.22) {
         const df = Math.min(1, (-.22 - tv) * 3.2);
-
-        // Двухоктавный органический шум ряби на воде
         const n1 = waterNoise(wx * 0.085 + nt1x, wy * 0.085 + nt1y);
-        const n2 = waterNoise(wx * 0.19 + nt2x, wy * 0.19 + nt2y);
-        const shimmer = (n1 * 0.65 + n2 * 0.35) * 2.0 - 1.0; // от -1 до +1
+        const n2 = fastSample ? n1 : waterNoise(wx * 0.19 + nt2x, wy * 0.19 + nt2y);
+        const shimmer = (n1 * 0.65 + n2 * 0.35) * 2.0 - 1.0;
         const crest = shimmer > 0.34 ? (shimmer - 0.34) * 1.52 : 0;
 
         let rg = 0;
         for (let ri = 0; ri < rLen; ri++) {
           const max2 = ripMax2[ri];
           if (max2 < 0) continue;
-          const rp = aRip[ri],
-            dxR = wx - rp.x,
-            dyR = wy - rp.y,
-            d2 = dxR * dxR + dyR * dyR;
+          const mr = ripMaxR[ri];
+          const dxR = wx - ripX[ri];
+          if (dxR > mr || dxR < -mr) continue;
+          const dyR = wy - ripY[ri];
+          if (dyR > mr || dyR < -mr) continue;
+          const d2 = dxR * dxR + dyR * dyR;
           if (d2 < max2) {
             const df2 = Math.abs(Math.sqrt(d2) - ripRad[ri]);
             if (df2 < 4.5) {
@@ -149,10 +187,12 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
         const rnd = ((h ^ (h >> 16)) >>> 0) * 2.3283064e-10;
         let trm = 0;
         for (let ti = 0; ti < tLen; ti++) {
-          const tr = activeTrails[ti],
-            dx = wx - tr.x,
-            dy = wy - tr.y,
-            d2 = dx * dx + dy * dy;
+          const mr = trR[ti];
+          const dx = wx - trX[ti];
+          if (dx > mr || dx < -mr) continue;
+          const dy = wy - trY[ti];
+          if (dy > mr || dy < -mr) continue;
+          const d2 = dx * dx + dy * dy;
           if (d2 < trR2[ti]) {
             const f = trAlpha[ti] * (1 - d2 * trInvR2[ti]);
             if (f > trm) trm = f;
@@ -163,7 +203,7 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
         r = (50 + bl * 46 + ww * 5) * light;
         g = (90 + bl * 86 + ww * 8) * light;
         b = (46 + bl * 34) * light;
-        ci = (1 + bl * 6 + (light - CFG.AMB) * 4) | 0;
+        ci = (1 + bl * 6 + (light - amb) * 4) | 0;
       }
       const ir = r > 255 ? 255 : (r < 0 ? 0 : r | 0);
       const ig = g > 255 ? 255 : (g < 0 ? 0 : g | 0);

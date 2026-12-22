@@ -29,11 +29,18 @@ import {
   createDrawBat
 } from './models/bat.js';
 import {
+  createDrawSkeleton
+} from './models/skeleton.js';
+import {
   createDrawTree
 } from './models/tree.js';
 import {
   createDrawBoulder
 } from './models/boulder.js';
+import {
+  createDrawPortal,
+  PORTAL_POS
+} from './models/portal.js';
 
 /** CPU-отрисовка сцены. Не изменяет состояние игровой симуляции. */
 export function createSceneRenderer(surface, CFG, state, world, effects) {
@@ -42,7 +49,10 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
       enemies,
       gems,
       shurikens,
-      fireWalls
+      fireWalls,
+      fireballs = [],
+      lightnings = [],
+      boomerangs = []
     } = state,
     {
       props,
@@ -65,7 +75,9 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
     drawMage = createDrawMage(rasterizer, pl),
     drawBarbarian = createDrawBarbarian(rasterizer, pl),
     drawZombie = createDrawZombie(rasterizer, pl),
-    drawBat = createDrawBat(rasterizer, pl);
+    drawBat = createDrawBat(rasterizer, pl),
+    drawSkeleton = createDrawSkeleton(rasterizer, pl),
+    drawPortal = createDrawPortal(rasterizer);
   const drawTree = createDrawTree(rasterizer),
     drawBoulder = createDrawBoulder(rasterizer);
 
@@ -138,7 +150,66 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
       }
     }
 
-    // Отрисовка огненных стен мага (масштабируются по ширине, толщине и высоте с уровнем)
+    const pdx = PORTAL_POS.x - px,
+      pdy = PORTAL_POS.y - py;
+    if (pdx * pdx + pdy * pdy <= vRad2) {
+      drawPortal(px, py, wind, tm);
+    }
+
+    // Отрисовка ледяных бумерангов вокруг героя
+    for (let i = 0; i < boomerangs.length; i++) {
+      const bm = boomerangs[i];
+      const a1 = bm.spin,
+        a2 = bm.spin + 1.85;
+      const arm = 4.4;
+      pBone(
+        bm.x, bm.y, 18.5,
+        bm.x + Math.cos(a1) * arm, bm.y + Math.sin(a1) * arm, 18.5,
+        1.1, 0.45, 110, 215, 255, px, py, 14
+      );
+      pBone(
+        bm.x, bm.y, 18.5,
+        bm.x + Math.cos(a2) * arm, bm.y + Math.sin(a2) * arm, 18.5,
+        1.1, 0.45, 185, 242, 255, px, py, 14
+      );
+      pCell(bm.x, bm.y, 18.8, 1.2, 1.2, 235, 250, 255, px, py, 14);
+    }
+
+    // Отрисовка летящих огненных шаров
+    for (let i = 0; i < fireballs.length; i++) {
+      const fb = fireballs[i];
+      pBone(
+        fb.x - fb.vx * 0.055, fb.y - fb.vy * 0.055, 18.0,
+        fb.x, fb.y, 18.0,
+        0.7, 2.2, 255, 92, 20, px, py, 12
+      );
+      pCell(fb.x, fb.y, 18.2, 2.3, 2.3, 255, 138, 32, px, py, 13);
+      pCell(fb.x, fb.y, 18.5, 1.3, 1.3, 255, 232, 92, px, py, 14);
+    }
+
+    // Отрисовка разрядов небесной молнии
+    for (let i = 0; i < lightnings.length; i++) {
+      const lt = lightnings[i];
+      const segs = 6;
+      let lx0 = lt.x,
+        ly0 = lt.y,
+        lz0 = 96;
+      for (let k = 1; k <= segs; k++) {
+        const t = k / segs;
+        const jx = k === segs ? 0 : Math.sin(lt.seed + k * 7.3) * 5.5;
+        const jy = k === segs ? 0 : Math.cos(lt.seed + k * 5.1) * 5.5;
+        const lx1 = lt.x + jx,
+          ly1 = lt.y + jy,
+          lz1 = 96 * (1 - t);
+        pBone(lx0, ly0, lz0, lx1, ly1, lz1, 1.4, 1.1, 150, 225, 255, px, py, 14);
+        lx0 = lx1;
+        ly0 = ly1;
+        lz0 = lz1;
+      }
+      pCell(lt.x, lt.y, 1.5, 4.2, 4.2, 180, 238, 255, px, py, 14);
+    }
+
+    // Отрисовка огненных стен мага
     for (let w = 0; w < fireWalls.length; w++) {
       const fw = fireWalls[w];
       const fade = Math.min(1, fw.life * 2.2);
@@ -169,8 +240,11 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
         const eWat = terrain(e.x, e.y) < -.22;
         if (!eWat) pShadow(e.x, e.y, 7.6, 0.44, px, py);
         drawZombie(e, px, py, eWat);
+      } else if (e.type === 'skeleton') {
+        const eWat = terrain(e.x, e.y) < -.22;
+        if (!eWat) pShadow(e.x, e.y, 8.2, 0.46, px, py);
+        drawSkeleton(e, px, py, eWat);
       } else {
-        // Тень от летучей мыши на земле (чуть меньше и мягче из-за высоты полёта)
         pShadow(e.x, e.y, 6.2, 0.32, px, py);
         drawBat(e, px, py);
       }
@@ -178,7 +252,7 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
 
     // Единая круглая тень под активным героем (когда он не в воде)
     if (!pWat) {
-      const heroShadowRad = pl.hero === 'knight' ? 9.2 : (pl.hero === 'mage' ? 8.6 : 8.0);
+      const heroShadowRad = pl.hero === 'barbarian' ? 9.6 : (pl.hero === 'knight' ? 9.2 : (pl.hero === 'mage' ? 8.6 : 8.0));
       pShadow(px, py, heroShadowRad, 0.48, px, py);
     }
 
@@ -197,9 +271,7 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
       const sh = shurikens[i];
       const sc = Math.cos(sh.spin) * 3.8,
         ss = Math.sin(sh.spin) * 3.8;
-      // Розовый воздушный след
       pBone(sh.x - sh.vx * 0.035, sh.y - sh.vy * 0.035, 20.5, sh.x, sh.y, 20.5, 0.4, 1.1, 255, 118, 186, px, py, 8);
-      // Крестовина 4-лучевого розового сюрикена
       pBone(sh.x - sc, sh.y - ss, 20.5, sh.x + sc, sh.y + ss, 20.5, 0.7, 0.7, 255, 86, 168, px, py, 14);
       pBone(sh.x + ss, sh.y - sc, 20.5, sh.x - ss, sh.y + sc, 20.5, 0.7, 0.7, 255, 86, 168, px, py, 14);
       pCell(sh.x, sh.y, 20.8, 1.1, 1.1, 255, 148, 204, px, py, 13);

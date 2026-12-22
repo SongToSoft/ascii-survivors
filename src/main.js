@@ -12,6 +12,9 @@ import {
   updateGame
 } from './game/update.js';
 import {
+  rollUpgradeChoices
+} from './game/upgrades.js';
+import {
   createEffects
 } from './effects/pools.js';
 import {
@@ -38,10 +41,11 @@ import {
 
 export function startGame(doc = document, target = window) {
   const hud = createHud(doc);
-  let gpu, input, loop, unbindCell, unbindZoom, unbindStart, unbindRestart;
+  let gpu, input, loop, unbindCell, unbindZoom, unbindStart, unbindRestart, unbindUpgrade;
   let disposed = false;
   let isStarted = false;
   let isDead = false;
+  let isChoosingUpgrade = false;
   let config, surface, state;
   let lastInWater = false;
 
@@ -61,6 +65,7 @@ export function startGame(doc = document, target = window) {
     unbindZoom?.();
     unbindStart?.();
     unbindRestart?.();
+    unbindUpgrade?.();
     gpu?.dispose();
     target.removeEventListener('resize', resize);
     target.removeEventListener('pagehide', dispose);
@@ -85,8 +90,18 @@ export function startGame(doc = document, target = window) {
       resize();
     };
 
+    const openNextUpgradeIfNeeded = () => {
+      if (state.pendingLevelUps > 0 && !isDead) {
+        isChoosingUpgrade = true;
+        hud.showLevelUp(state.player.lvl, rollUpgradeChoices());
+      } else {
+        isChoosingUpgrade = false;
+        hud.hideLevelUp();
+      }
+    };
+
     unbindCell = hud.bindCell(value => {
-      config.CELL = Math.max(4, Math.min(20, Math.round(value) || 10));
+      config.CELL = Math.max(4, Math.min(20, Math.round(value) || 4));
       resize();
     });
     unbindZoom = hud.bindZoom(applyZoom);
@@ -97,16 +112,28 @@ export function startGame(doc = document, target = window) {
       applyZoom((config.ZOOM || 1) + step);
     }, { passive: false });
 
+    unbindUpgrade = hud.bindUpgrade(upgrade => {
+      if (!isChoosingUpgrade) return;
+      upgrade.apply(state.player);
+      state.pendingLevelUps = Math.max(0, state.pendingLevelUps - 1);
+      hud.update(state.player, surface, lastInWater);
+      openNextUpgradeIfNeeded();
+    });
+
     unbindStart = hud.bindStart(hero => {
       isStarted = true;
       isDead = false;
+      isChoosingUpgrade = false;
       resetProgress(state, hero);
+      effects.spawnParts(-26, -26, 20, 26, 120, 238, 255, 14);
       hud.update(state.player, surface, false);
     });
     unbindRestart = hud.bindRestart(hero => {
       if (!isDead) return;
       isDead = false;
+      isChoosingUpgrade = false;
       resetProgress(state, hero);
+      effects.spawnParts(-26, -26, 20, 26, 120, 238, 255, 14);
       hud.hideDeath();
       hud.update(state.player, surface, false);
     });
@@ -114,10 +141,10 @@ export function startGame(doc = document, target = window) {
     loop = createGameLoop({
       onFps: value => hud.setFps(value),
       update(dt, wind) {
-        if (!isStarted || isDead) {
+        if (!isStarted || isDead || isChoosingUpgrade) {
           emitAmbient(world, state.player, effects, surface);
           effects.updateParticles(dt, wind);
-          return false;
+          return lastInWater;
         }
         lastInWater = updateGame(state, world, input.state, effects, dt, wind);
         emitAmbient(world, state.player, effects, surface);
@@ -125,6 +152,8 @@ export function startGame(doc = document, target = window) {
         if (state.player.hp <= 0) {
           isDead = true;
           hud.showDeath(state.player);
+        } else if (state.pendingLevelUps > 0) {
+          openNextUpgradeIfNeeded();
         }
         return lastInWater;
       },

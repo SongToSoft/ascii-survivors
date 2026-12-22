@@ -17,11 +17,13 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
       zBuf,
       pBuf32
     } = surface;
-    // Адаптивный шаг травы на сверхмелкой сетке, чтобы избежать дублирования пикселей
-    const cell = cPx <= 5 ? 10.5 : 8.5;
+
+    // Адаптивный шаг травы под размер ячейки и отдаление камеры (чтобы не рисовать по 4 травинки в один пиксель сетки)
+    const worldCellPx = cPx / zoom;
+    const cell = Math.max(8.5, worldCellPx * 1.48);
     const invCell = 1 / cell;
-    const halfDiag = (Math.hypot(cv.width, cv.height) * 0.72) / zoom + 65;
-    const rad = Math.max(300, halfDiag),
+    const halfDiag = (Math.hypot(cv.width, cv.height) * 0.72) / zoom + 55;
+    const rad = Math.max(280, halfDiag),
       rad2 = rad * rad;
     const gx0 = Math.floor((cx - rad) * invCell),
       gx1 = Math.ceil((cx + rad) * invCell);
@@ -33,6 +35,8 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
 
     const halfW = gW * 0.5,
       halfH = gH * 0.5;
+    const isDenseGrid = gW * gH > 58000 || zoom < 0.75;
+    const amb = CFG.AMB;
 
     for (let gy = gy0; gy <= gy1; gy++) {
       const baseWy = gy * cell;
@@ -40,7 +44,7 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
         let h = (gx * 374761393 + gy * 668265263) | 0;
         h = (h ^ (h >> 13)) * 1274126177;
         const r1 = ((h ^ (h >> 16)) >>> 0) * 2.3283064e-10;
-        if (r1 < 0.14) continue;
+        if (r1 < 0.16) continue;
         const r2 = (((h * 1664525 + 1013904223) >>> 0) * 2.3283064e-10);
         const wx = gx * cell + (r1 - .5) * (cell * 0.88),
           wy = baseWy + (r2 - .5) * (cell * 0.88);
@@ -57,10 +61,13 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
 
         let trm = 0;
         for (let ti = 0; ti < tLen; ti++) {
-          const tr = activeTrails[ti],
-            dx = wx - tr.x,
-            dy = wy - tr.y,
-            r2t = tr.r * tr.r,
+          const tr = activeTrails[ti];
+          const mr = tr.r;
+          const dx = wx - tr.x;
+          if (dx > mr || dx < -mr) continue;
+          const dy = wy - tr.y;
+          if (dy > mr || dy < -mr) continue;
+          const r2t = mr * mr,
             d2 = dx * dx + dy * dy;
           if (d2 < r2t) {
             const f = (1 - tr.t / tr.m) * (1 - d2 / r2t);
@@ -72,12 +79,14 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
         const tall = (8.5 + r2 * 6.0) * density * (1 - trm * 0.72);
         if (tall < 2.2) continue;
 
-        let light = CFG.AMB;
+        let light = amb;
         for (let ti = 0; ti < vLen; ti++) {
-          const tr = vTorch[ti],
-            dxT = wx - tr.x,
-            dyT = wy - tr.y,
-            d2 = dxT * dxT + dyT * dyT;
+          const tr = vTorch[ti];
+          const dxT = wx - tr.x;
+          if (dxT > 190 || dxT < -190) continue;
+          const dyT = wy - tr.y;
+          if (dyT > 190 || dyT < -190) continue;
+          const d2 = dxT * dxT + dyT * dyT;
           if (d2 < 36000) light += tr.I / (1 + d2 * .00022);
         }
 
@@ -88,7 +97,7 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
         const leanX = w.x * bend,
           leanY = w.y * bend;
 
-        const blades = cPx <= 5 ? (r1 > 0.55 ? 2 : 1) : (r1 > 0.68 ? 3 : (r1 > 0.34 ? 2 : 1));
+        const blades = isDenseGrid ? (r1 > 0.68 ? 2 : 1) : (r1 > 0.68 ? 3 : (r1 > 0.34 ? 2 : 1));
         const baseD = (dxC + dyC) * 0.5 + 0.32;
 
         for (let b = 0; b < blades; b++) {
@@ -108,7 +117,7 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
           const dsx = p1sx - p0sx,
             dsy = p1sy - p0sy,
             dd = p1d - baseD;
-          const steps = Math.max(2, Math.min(4, Math.ceil(Math.abs(dsx) + Math.abs(dsy))));
+          const steps = Math.max(2, Math.min(3, Math.ceil(Math.abs(dsx) + Math.abs(dsy))));
           const invSteps = 1 / steps;
 
           for (let s = 0; s <= steps; s++) {

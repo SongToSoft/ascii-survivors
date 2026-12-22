@@ -1,10 +1,37 @@
 export function createDrawZombie(rasterizer, pl) {
   const {
-    pCell,
-    pBone
+    pCell: rawCell,
+    pBone: rawBone
   } = rasterizer;
 
   function drawZombie(e, cx, cy, wat) {
+    const hurt = e.hurtT > 0;
+    const frozen = e.freezeT > 0;
+    const pCell = (wx, wy, wz, rx, ry, r, g, b, cx0, cy0, ci, sh = false) => {
+      if (hurt) {
+        r = Math.min(255, r * 0.45 + 175);
+        g = Math.min(255, g * 0.45 + 175);
+        b = Math.min(255, b * 0.45 + 175);
+      } else if (frozen) {
+        r = r * 0.35 + 65;
+        g = Math.min(255, g * 0.55 + 135);
+        b = Math.min(255, b * 0.55 + 185);
+      }
+      rawCell(wx, wy, wz, rx, ry, r, g, b, cx0, cy0, ci, sh);
+    };
+    const pBone = (x1, y1, z1, x2, y2, z2, r1, r2, r, g, b, cx0, cy0, ci, sh = false) => {
+      if (hurt) {
+        r = Math.min(255, r * 0.45 + 175);
+        g = Math.min(255, g * 0.45 + 175);
+        b = Math.min(255, b * 0.45 + 175);
+      } else if (frozen) {
+        r = r * 0.35 + 65;
+        g = Math.min(255, g * 0.55 + 135);
+        b = Math.min(255, b * 0.55 + 185);
+      }
+      rawBone(x1, y1, z1, x2, y2, z2, r1, r2, r, g, b, cx0, cy0, ci, sh);
+    };
+
     const ang = Math.atan2(pl.y - e.y, pl.x - e.x);
     const c = Math.cos(ang),
       s = Math.sin(ang),
@@ -65,7 +92,7 @@ export function createDrawZombie(rasterizer, pl) {
     pBone(zx + c * 0.2, zy + s * 0.2, hipZ + 0.3, zx + c * 0.35, zy + s * 0.35, hipZ + 1.4, 2.55, 2.55, 72, 50, 34, cx, cy, 11);
     pCell(zx + c * 2.6, zy + s * 2.6, hipZ + 0.85, 0.75, 0.7, 168, 138, 68, cx, cy, 13);
 
-    // Прилегающий поношенный жилет (тонкие борта без раздувания силуэта)
+    // Прилегающий поношенный жилет
     pBone(zx + c * 0.6 - s * 1.75, zy + s * 0.6 + c * 1.75, hipZ + 1.5, topX + c * 0.8 - s * 2.0, topY + s * 0.8 + c * 2.0, shZ - 0.2, 1.05, 1.25, 96, 68, 48, cx, cy, 12);
     pBone(zx + c * 0.6 + s * 1.75, zy + s * 0.6 - c * 1.75, hipZ + 1.5, topX + c * 0.8 + s * 2.0, topY + s * 0.8 - c * 2.0, shZ - 0.2, 1.05, 1.25, 96, 68, 48, cx, cy, 12);
     pBone(zx - c * 1.0, zy - s * 1.0, hipZ + 1.5, topX - c * 1.0, topY - s * 1.0, shZ - 0.2, 2.1, 2.75, 86, 60, 42, cx, cy, 11);

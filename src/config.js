@@ -1,7 +1,7 @@
 /** Настройки исходной версии v19. CELL изменяется ползунком во время игры. */
 export function createConfig() {
   return {
-    CELL: 10,
+    CELL: 4,
     ZOOM: 1,
     VH: 203,
     AMB: .72,

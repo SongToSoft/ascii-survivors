@@ -179,3 +179,61 @@ input[type=range] {
   color:#0d1117}
 
 #error { position: fixed; inset: 25% 10% auto; padding: 20px; background: #261419; border: 1px solid #ff7b72; color: #ffb4ab; z-index: 30; white-space: pre-wrap; }
+
+#levelup-modal .modal-box {
+  border-color:#7ee787;
+  max-width:640px}
+
+#levelup-modal .modal-title {
+  color:#7ee787}
+
+.upgrade-cards {
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:12px}
+
+.upgrade-card {
+  background:#161b22;
+  border:1px solid #30363d;
+  padding:14px 12px;
+  color:#e6edf3;
+  font-family:monospace;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  transition:border-color .12s ease, background-color .12s ease, transform .1s ease}
+
+.upgrade-card:hover {
+  background:#1b2620;
+  border-color:#7ee787;
+  transform:translateY(-2px)}
+
+.upgrade-card-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px}
+
+.upgrade-card-tag {
+  font-size:10px;
+  padding:2px 6px;
+  background:#21262d;
+  color:#58a6ff;
+  border:1px solid #30363d}
+
+.upgrade-card-key {
+  font-size:11px;
+  color:#8b949e}
+
+.upgrade-card-name {
+  font-size:14px;
+  font-weight:bold;
+  color:#f0f6fc}
+
+.upgrade-card-desc {
+  font-size:12px;
+  color:#c9d1d9;
+  line-height:1.45}

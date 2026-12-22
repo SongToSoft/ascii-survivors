@@ -34,7 +34,6 @@ export function createHud(doc = document) {
     cell = byId('cl'),
     slider = byId('grid-slider');
 
-  // Добавляем строку с бегунком зума в HUD
   const zoomRow = doc.createElement('div');
   zoomRow.className = 'ctrl';
   zoomRow.innerHTML = `
@@ -47,8 +46,9 @@ export function createHud(doc = document) {
   const zoomSlider = byId('zoom-slider');
 
   let selectedHero = 'knight';
+  let currentUpgrades = [];
+  let onPickUpgrade = null;
 
-  // HP-бар над головой персонажа
   const hpBar = doc.createElement('div');
   hpBar.id = 'player-hp-bar';
   hpBar.style.display = 'none';
@@ -70,6 +70,21 @@ export function createHud(doc = document) {
   `;
   doc.body.appendChild(startModal);
   const startBtn = byId('start-btn');
+
+  // Окно выбора карточки улучшения при повышении уровня
+  const levelUpModal = doc.createElement('div');
+  levelUpModal.id = 'levelup-modal';
+  levelUpModal.className = 'modal-overlay';
+  levelUpModal.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-title" id="levelup-title">НОВЫЙ УРОВЕНЬ!</div>
+      <div class="modal-stats">Выберите одно улучшение (или нажмите 1, 2, 3):</div>
+      <div class="upgrade-cards" id="upgrade-cards"></div>
+    </div>
+  `;
+  doc.body.appendChild(levelUpModal);
+  const levelUpTitle = byId('levelup-title');
+  const upgradeCardsBox = byId('upgrade-cards');
 
   // Модальное окно смерти с повторным выбором персонажа
   const deathModal = doc.createElement('div');
@@ -108,7 +123,7 @@ export function createHud(doc = document) {
       set(fps, value);
     },
     update(player, surface, inWater = false) {
-      set(hp, player.hp);
+      set(hp, Math.ceil(player.hp));
       set(lvl, player.lvl);
       set(xp, `${player.xp}/${player.nxp}`);
       set(kills, player.kl);
@@ -146,6 +161,53 @@ export function createHud(doc = document) {
       zoomSlider.addEventListener('input', handler);
       return () => zoomSlider.removeEventListener('input', handler);
     },
+    showLevelUp(lvlNum, choices) {
+      currentUpgrades = choices;
+      levelUpTitle.textContent = `УРОВЕНЬ ${lvlNum}!`;
+      upgradeCardsBox.innerHTML = choices
+        .map(
+          (u, idx) => `
+          <button type="button" class="upgrade-card" data-idx="${idx}">
+            <div class="upgrade-card-top">
+              <span class="upgrade-card-tag">${u.tag}</span>
+              <span class="upgrade-card-key">[${idx + 1}]</span>
+            </div>
+            <div class="upgrade-card-name">${u.name}</div>
+            <div class="upgrade-card-desc">${u.desc}</div>
+          </button>
+        `
+        )
+        .join('');
+
+      upgradeCardsBox.querySelectorAll('.upgrade-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = currentUpgrades[Number(btn.dataset.idx)];
+          if (item && onPickUpgrade) onPickUpgrade(item);
+        });
+      });
+
+      levelUpModal.classList.add('open');
+    },
+    hideLevelUp() {
+      currentUpgrades = [];
+      levelUpModal.classList.remove('open');
+    },
+    bindUpgrade(handler) {
+      onPickUpgrade = handler;
+      const onKey = e => {
+        if (!levelUpModal.classList.contains('open')) return;
+        const idx = e.code === 'Digit1' ? 0 : (e.code === 'Digit2' ? 1 : (e.code === 'Digit3' ? 2 : -1));
+        if (idx >= 0 && currentUpgrades[idx] && onPickUpgrade) {
+          e.preventDefault();
+          onPickUpgrade(currentUpgrades[idx]);
+        }
+      };
+      doc.addEventListener('keydown', onKey);
+      return () => {
+        onPickUpgrade = null;
+        doc.removeEventListener('keydown', onKey);
+      };
+    },
     bindStart(onStart) {
       const trigger = () => {
         startModal.classList.remove('open');
@@ -167,6 +229,7 @@ export function createHud(doc = document) {
     },
     showDeath(player) {
       hpBar.style.display = 'none';
+      levelUpModal.classList.remove('open');
       syncCards(player.hero);
       deathStats.innerHTML = `Достигнутый уровень: <span class="a">${player.lvl}</span><br>Побеждено врагов: <span class="h">${player.kl}</span>`;
       deathModal.classList.add('open');
