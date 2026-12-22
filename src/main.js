@@ -38,15 +38,19 @@ import {
 
 export function startGame(doc = document, target = window) {
   const hud = createHud(doc);
-  let gpu, input, loop, unbindCell, unbindStart, unbindRestart;
+  let gpu, input, loop, unbindCell, unbindZoom, unbindStart, unbindRestart;
   let disposed = false;
   let isStarted = false;
   let isDead = false;
+  let config, surface, state;
+  let lastInWater = false;
+
   const resize = () => {
     surface.resize(target.innerWidth, target.innerHeight);
     hud.setCell(config.CELL);
+    hud.setZoom(config.ZOOM || 1);
+    if (state) hud.update(state.player, surface, lastInWater);
   };
-  let config, surface;
 
   function dispose() {
     if (disposed) return;
@@ -54,6 +58,7 @@ export function startGame(doc = document, target = window) {
     loop?.stop();
     input?.dispose();
     unbindCell?.();
+    unbindZoom?.();
     unbindStart?.();
     unbindRestart?.();
     gpu?.dispose();
@@ -64,19 +69,34 @@ export function startGame(doc = document, target = window) {
     const canvas = doc.getElementById('c');
     if (!canvas) throw new Error('Не найден canvas #c.');
     config = createConfig();
+    config.ZOOM = config.ZOOM || 1;
     surface = createSurface(canvas, config);
     gpu = createWebGLRenderer(canvas);
-    const state = createGameState(),
-      world = generateWorld(config),
+    state = createGameState();
+    const world = generateWorld(config),
       effects = createEffects(config);
     input = createKeyboard(target);
     const renderScene = createSceneRenderer(surface, config, state, world, effects);
     target.addEventListener('resize', resize);
     resize();
+
+    const applyZoom = value => {
+      config.ZOOM = Math.max(0.55, Math.min(1.85, Math.round(value * 20) / 20));
+      resize();
+    };
+
     unbindCell = hud.bindCell(value => {
       config.CELL = Math.max(4, Math.min(20, Math.round(value) || 10));
       resize();
     });
+    unbindZoom = hud.bindZoom(applyZoom);
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 0.1 : -0.1;
+      applyZoom((config.ZOOM || 1) + step);
+    }, { passive: false });
+
     unbindStart = hud.bindStart(hero => {
       isStarted = true;
       isDead = false;
@@ -99,14 +119,14 @@ export function startGame(doc = document, target = window) {
           effects.updateParticles(dt, wind);
           return false;
         }
-        const water = updateGame(state, world, input.state, effects, dt, wind);
+        lastInWater = updateGame(state, world, input.state, effects, dt, wind);
         emitAmbient(world, state.player, effects, surface);
-        hud.update(state.player, surface, water);
+        hud.update(state.player, surface, lastInWater);
         if (state.player.hp <= 0) {
           isDead = true;
           hud.showDeath(state.player);
         }
-        return water;
+        return lastInWater;
       },
       render(wind, time, water) {
         renderScene(wind, time, water);

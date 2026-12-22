@@ -20,6 +20,9 @@ import {
   createDrawMage
 } from './models/mage.js';
 import {
+  createDrawBarbarian
+} from './models/barbarian.js';
+import {
   createDrawZombie
 } from './models/zombie.js';
 import {
@@ -52,6 +55,7 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
     } = effects;
   const rasterizer = createRasterizer(surface),
     {
+      pShadow,
       pCell,
       pBone
     } = rasterizer;
@@ -59,6 +63,7 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
   const drawKnight = createDrawKnight(rasterizer, pl),
     drawNinja = createDrawNinja(rasterizer, pl),
     drawMage = createDrawMage(rasterizer, pl),
+    drawBarbarian = createDrawBarbarian(rasterizer, pl),
     drawZombie = createDrawZombie(rasterizer, pl),
     drawBat = createDrawBat(rasterizer, pl);
   const drawTree = createDrawTree(rasterizer),
@@ -160,27 +165,44 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
         dx = e.x - px,
         dy = e.y - py;
       if (dx * dx + dy * dy > vRad2) continue;
-      if (e.type === 'zombie') drawZombie(e, px, py, terrain(e.x, e.y) < -.22);
-      else drawBat(e, px, py);
+      if (e.type === 'zombie') {
+        const eWat = terrain(e.x, e.y) < -.22;
+        if (!eWat) pShadow(e.x, e.y, 7.6, 0.44, px, py);
+        drawZombie(e, px, py, eWat);
+      } else {
+        // Тень от летучей мыши на земле (чуть меньше и мягче из-за высоты полёта)
+        pShadow(e.x, e.y, 6.2, 0.32, px, py);
+        drawBat(e, px, py);
+      }
+    }
+
+    // Единая круглая тень под активным героем (когда он не в воде)
+    if (!pWat) {
+      const heroShadowRad = pl.hero === 'knight' ? 9.2 : (pl.hero === 'mage' ? 8.6 : 8.0);
+      pShadow(px, py, heroShadowRad, 0.48, px, py);
     }
 
     if (pl.hero === 'ninja') {
       drawNinja(px, py, wind, tm, pWat);
     } else if (pl.hero === 'mage') {
       drawMage(px, py, wind, tm, pWat);
+    } else if (pl.hero === 'barbarian') {
+      drawBarbarian(px, py, wind, tm, pWat);
     } else {
       drawKnight(px, py, wind, tm, pWat);
     }
 
-    // Отрисовка вращающихся сюрикенов в полёте
+    // Отрисовка вращающихся розовых сюрикенов в полёте
     for (let i = 0; i < shurikens.length; i++) {
       const sh = shurikens[i];
       const sc = Math.cos(sh.spin) * 3.8,
         ss = Math.sin(sh.spin) * 3.8;
-      pBone(sh.x - sh.vx * 0.035, sh.y - sh.vy * 0.035, 20.5, sh.x, sh.y, 20.5, 0.4, 1.1, 165, 210, 255, px, py, 8);
-      pBone(sh.x - sc, sh.y - ss, 20.5, sh.x + sc, sh.y + ss, 20.5, 0.7, 0.7, 232, 242, 255, px, py, 14);
-      pBone(sh.x + ss, sh.y - sc, 20.5, sh.x - ss, sh.y + sc, 20.5, 0.7, 0.7, 232, 242, 255, px, py, 14);
-      pCell(sh.x, sh.y, 20.8, 1.1, 1.1, 195, 225, 255, px, py, 13);
+      // Розовый воздушный след
+      pBone(sh.x - sh.vx * 0.035, sh.y - sh.vy * 0.035, 20.5, sh.x, sh.y, 20.5, 0.4, 1.1, 255, 118, 186, px, py, 8);
+      // Крестовина 4-лучевого розового сюрикена
+      pBone(sh.x - sc, sh.y - ss, 20.5, sh.x + sc, sh.y + ss, 20.5, 0.7, 0.7, 255, 86, 168, px, py, 14);
+      pBone(sh.x + ss, sh.y - sc, 20.5, sh.x - ss, sh.y + sc, 20.5, 0.7, 0.7, 255, 86, 168, px, py, 14);
+      pCell(sh.x, sh.y, 20.8, 1.1, 1.1, 255, 148, 204, px, py, 13);
     }
 
     for (let i = 0; i < parts.length; i++) {

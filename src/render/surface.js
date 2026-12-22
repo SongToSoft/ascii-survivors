@@ -13,7 +13,8 @@ export function createSurface(canvas, config) {
   surface.resize = (width, height) => {
     canvas.width = Math.max(1, Math.floor(width));
     canvas.height = Math.max(1, Math.floor(height));
-    surface.zoom = Math.max(.5, canvas.height / config.VH);
+    const zoomMul = config.ZOOM || 1;
+    surface.zoom = Math.max(.35, (canvas.height / config.VH) * zoomMul);
     surface.cPx = config.CELL;
     surface.gW = Math.ceil(canvas.width / surface.cPx);
     surface.gH = Math.ceil(canvas.height / surface.cPx);

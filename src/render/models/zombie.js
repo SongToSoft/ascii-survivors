@@ -31,7 +31,7 @@ export function createDrawZombie(rasterizer, pl) {
       kLy = hLy + s * (st * 0.62 + 0.9);
     const fLx = hLx + c * st,
       fLy = hLy + s * st;
-    pBone(hLx, hLy, hipZ, kLx, kLy, 9.1 + lL + sub, 1.65, 1.25, 58, 68, 86, cx, cy, 11, !wat);
+    pBone(hLx, hLy, hipZ, kLx, kLy, 9.1 + lL + sub, 1.65, 1.25, 58, 68, 86, cx, cy, 11);
     pCell(kLx + c * 0.4, kLy + s * 0.4, 9.1 + lL + sub, 0.95, 0.9, 86, 80, 68, cx, cy, 10);
     pBone(kLx, kLy, 9.1 + lL + sub, fLx, fLy, 1.7 + lL * 0.5 + sub, 1.25, 0.95, 52, 62, 78, cx, cy, 11);
     pBone(fLx, fLy, 1.1 + lL * 0.5 + sub, fLx + c * 2.9, fLy + s * 2.9, 0.85 + lL * 0.5 + sub, 1.05, 0.8, 52, 42, 36, cx, cy, 12);
@@ -43,7 +43,7 @@ export function createDrawZombie(rasterizer, pl) {
       kRy = hRy - s * (st * 0.62) + s * 0.9;
     const fRx = hRx - c * st,
       fRy = hRy - s * st;
-    pBone(hRx, hRy, hipZ, kRx, kRy, 9.1 + lR + sub, 1.65, 1.25, 58, 68, 86, cx, cy, 11, !wat);
+    pBone(hRx, hRy, hipZ, kRx, kRy, 9.1 + lR + sub, 1.65, 1.25, 58, 68, 86, cx, cy, 11);
     pBone(kRx, kRy, 9.1 + lR + sub, (kRx + fRx) * 0.5, (kRy + fRy) * 0.5, 5.4 + lR * 0.7 + sub, 1.25, 1.05, 52, 62, 78, cx, cy, 11);
     pBone((kRx + fRx) * 0.5, (kRy + fRy) * 0.5, 5.4 + lR * 0.7 + sub, fRx, fRy, 1.7 + lR * 0.5 + sub, 0.95, 0.85, 102, 152, 98, cx, cy, 10);
     pBone(fRx, fRy, 1.1 + lR * 0.5 + sub, fRx + c * 2.9, fRy + s * 2.9, 0.85 + lR * 0.5 + sub, 1.05, 0.8, 52, 42, 36, cx, cy, 12);

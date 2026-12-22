@@ -6,11 +6,15 @@ const HERO_CARDS_HTML = `
     </button>
     <button type="button" class="hero-card" data-hero="ninja">
       <div class="hero-card-name">Эльф-ниндзя</div>
-      <div class="hero-card-desc">Высокая скорость и веер сюрикенов. С уровнем кидает больше клинков.</div>
+      <div class="hero-card-desc">Высокая скорость и розовые сюрикены. С уровнем кидает больше клинков.</div>
     </button>
     <button type="button" class="hero-card" data-hero="mage">
       <div class="hero-card-name">Маг</div>
       <div class="hero-card-desc">Призывает пылающие стены огня. С уровнем стены растут в размерах.</div>
+    </button>
+    <button type="button" class="hero-card" data-hero="barbarian">
+      <div class="hero-card-name">Демон-Варвар</div>
+      <div class="hero-card-desc">Повышенное здоровье и круговой вихрь секирой. С уровнем вихрь быстрее и шире.</div>
     </button>
   </div>
 `;
@@ -21,13 +25,26 @@ export function createHud(doc = document) {
     if (!el) throw new Error(`Не найден элемент #${id}`);
     return el;
   };
-  const fps = byId('fps'),
+  const hudRoot = byId('hud'),
+    fps = byId('fps'),
     hp = byId('hp'),
     lvl = byId('lvl'),
     xp = byId('xp'),
     kills = byId('kl'),
     cell = byId('cl'),
     slider = byId('grid-slider');
+
+  // Добавляем строку с бегунком зума в HUD
+  const zoomRow = doc.createElement('div');
+  zoomRow.className = 'ctrl';
+  zoomRow.innerHTML = `
+    <span>Зум:</span>
+    <input type="range" id="zoom-slider" min="0.55" max="1.85" step="0.05" value="1">
+    <span class="a" id="zm">1.00x</span>
+  `;
+  hudRoot.appendChild(zoomRow);
+  const zoomVal = byId('zm');
+  const zoomSlider = byId('zoom-slider');
 
   let selectedHero = 'knight';
 
@@ -70,7 +87,6 @@ export function createHud(doc = document) {
   const deathStats = byId('death-stats');
   const restartBtn = byId('restart-btn');
 
-  // Синхронизация выбранной карточки в обоих окнах
   const allCards = Array.from(doc.querySelectorAll('.hero-card'));
   const syncCards = hero => {
     selectedHero = hero;
@@ -104,7 +120,8 @@ export function createHud(doc = document) {
 
       if (surface) {
         const zoom = surface.zoom || 1;
-        const headZ = (inWater ? 39.2 : 42.0) * zoom;
+        const baseHead = player.hero === 'barbarian' ? 47.0 : 42.0;
+        const headZ = (inWater ? baseHead - 3.0 : baseHead) * zoom;
         hpBar.style.left = `${Math.round(surface.canvas.width * 0.5)}px`;
         hpBar.style.top = `${Math.round(surface.canvas.height * 0.5 - headZ)}px`;
         hpBar.style.width = `${Math.round(Math.max(44, 18 * zoom))}px`;
@@ -118,6 +135,16 @@ export function createHud(doc = document) {
       const handler = () => onChange(Number(slider.value));
       slider.addEventListener('input', handler);
       return () => slider.removeEventListener('input', handler);
+    },
+    setZoom(value) {
+      const v = Number(value) || 1;
+      set(zoomVal, `${v.toFixed(2)}x`);
+      zoomSlider.value = String(v);
+    },
+    bindZoom(onChange) {
+      const handler = () => onChange(Number(zoomSlider.value));
+      zoomSlider.addEventListener('input', handler);
+      return () => zoomSlider.removeEventListener('input', handler);
     },
     bindStart(onStart) {
       const trigger = () => {

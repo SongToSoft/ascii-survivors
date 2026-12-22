@@ -19,6 +19,56 @@ export function createRasterizer(surface) {
     };
   }
 
+  // Единая круглая тень прямо под моделью персонажа на земле (изометрический круг 2:1)
+  function pShadow(wx, wy, rad, alpha, cx, cy) {
+    const {
+      gW,
+      gH,
+      cPx,
+      zoom,
+      zBuf,
+      pBuf32
+    } = surface;
+    const sc = zoom / cPx;
+    const drx = wx - cx,
+      dry = wy - cy;
+    const ssx = (drx - dry) * COS30 * sc + gW * 0.5;
+    const ssy = (drx + dry) * 0.5 * sc + gH * 0.5;
+    const sRx = Math.max(1.2, rad * COS30 * sc);
+    const sRy = Math.max(0.8, rad * 0.5 * sc);
+
+    if (ssx + sRx < 0 || ssx - sRx >= gW || ssy + sRy < 0 || ssy - sRy >= gH) return;
+
+    const invSRx = 1 / sRx,
+      invSRy = 1 / sRy;
+    const x0 = Math.max(0, (ssx - sRx) | 0),
+      x1 = Math.min(gW - 1, Math.ceil(ssx + sRx));
+    const y0 = Math.max(0, (ssy - sRy) | 0),
+      y1 = Math.min(gH - 1, Math.ceil(ssy + sRy));
+
+    for (let y = y0; y <= y1; y++) {
+      const ny = (y - ssy) * invSRy,
+        ny2 = ny * ny;
+      if (ny2 > 1.0) continue;
+      const row = y * gW;
+      for (let x = x0; x <= x1; x++) {
+        const nx = (x - ssx) * invSRx,
+          d2 = nx * nx + ny2;
+        if (d2 > 1.0) continue;
+        const idx = row + x;
+        if (zBuf[idx] < -9000) {
+          // Плавное затухание от тёмного центра к краю круга
+          const fade = 1.0 - alpha * (1.0 - d2 * 0.72);
+          const col = pBuf32[idx];
+          const nr = ((col & 255) * fade) | 0;
+          const ng = (((col >> 8) & 255) * fade) | 0;
+          const nb = (((col >> 16) & 255) * fade) | 0;
+          pBuf32[idx] = nr | (ng << 8) | (nb << 16) | (col & 0xff000000);
+        }
+      }
+    }
+  }
+
   function pCell(wx, wy, wz, rx, ry, r, g, b, cx, cy, ci, sh = false) {
     const {
       gW,
@@ -89,7 +139,6 @@ export function createRasterizer(surface) {
         const nx = (x - psx) * invGxR,
           d2 = nx * nx + ny2;
         if (d2 > 1.05) continue;
-        // Быстрая аппроксимация полусферы без Math.sqrt
         const nz = (1.05 - d2) * 0.95,
           vd = pd + nz * rxHalf,
           idx = row + x;
@@ -126,6 +175,7 @@ export function createRasterizer(surface) {
   }
   return {
     w2g,
+    pShadow,
     pCell,
     pBone
   };

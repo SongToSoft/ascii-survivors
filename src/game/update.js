@@ -11,7 +11,7 @@ import {
 /** Порядок систем совпадает с исходным игровым циклом. DOM и WebGL здесь не нужны. */
 export function updateGame(state, world, input, effects, dt, wind) {
   const inWater = updateMovement(state, world, input, effects, dt);
-  updateEnemies(state, effects, dt);
+  updateEnemies(state, world, effects, dt);
   updateProgression(state, dt);
   effects.updateParticles(dt, wind);
   return inWater;

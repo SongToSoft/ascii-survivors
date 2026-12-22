@@ -25,135 +25,150 @@ export function createDrawMage(rasterizer, pl) {
       s = Math.sin(fc),
       sub = wat ? -2.8 : 0;
 
-    // Реалистичная анатомия ног и шага (бедро -> колено -> голень -> кожаный сапог)
-    const st = Math.sin(wp) * 5.2;
-    const lL = Math.max(0, Math.cos(wp)) * 2.8;
-    const lR = Math.max(0, -Math.cos(wp)) * 2.8;
+    // Атлетичные пропорции и естественный шаг (~7.5 голов в рост)
+    const st = Math.sin(wp) * 5.8;
+    const lL = Math.max(0, Math.cos(wp)) * 3.1;
+    const lR = Math.max(0, -Math.cos(wp)) * 3.1;
     const bob = Math.abs(Math.sin(wp)) * 0.45;
-    const fl = Math.sin(tm * 3.8) * 1.1;
 
-    // Левая нога
+    // Палитра с референса: белоснежный костюм, мятно-бирюзовые волосы с двумя рожками-пучками, серо-голубые ботинки и красный шест с золотом
+    const skR = 244, skG = 204, skB = 178;
+    const hairR = 114, hairG = 218, hairB = 178;
+    const hairHiR = 148, hairHiG = 238, hairHiB = 202;
+    const whtR = 236, whtG = 240, whtB = 248;
+    const whtShR = 204, whtShG = 212, whtShB = 228;
+    const wrpR = 222, wrpG = 228, wrpB = 238;
+    const botR = 152, botG = 166, botB = 180;
+    const stfR = 198, stfG = 66, stfB = 34;
+    const capR = 46, capG = 42, capB = 38;
+    const gldR = 216, gldG = 184, gldB = 64;
+
+    const hipZ = 17.4 + sub + bob;
+
+    // Таз в свободных белых штанах
+    pBone(x - s * 2.2, y + c * 2.2, hipZ, x + s * 2.2, y - c * 2.2, hipZ, 2.25, 2.25, whtR, whtG, whtB, cx, cy, 12);
+
+    // Левая нога: широкие белые штаны -> белые обмотки-бинты на голени -> серо-голубой ботинок
     const hLx = x - s * 2.3,
       hLy = y + c * 2.3;
     const kLx = hLx + c * (st * 0.6 + 1.0),
-      kLy = hLy + s * (st * 0.6 + 1.0);
+      kLy = hLy + s * (st * 0.6 + 1.0),
+      kLz = 9.8 + lL + sub;
     const fLx = hLx + c * st,
-      fLy = hLy + s * st;
-    pBone(hLx, hLy, 16.8 + sub + bob, kLx, kLy, 9.4 + lL + sub, 1.9, 1.45, 58, 52, 76, cx, cy, 11, !wat);
-    pBone(kLx, kLy, 9.4 + lL + sub, fLx, fLy, 1.8 + lL * 0.55 + sub, 1.45, 1.15, 76, 52, 36, cx, cy, 11);
-    pBone(fLx, fLy, 1.2 + lL * 0.55 + sub, fLx + c * 3.2, fLy + s * 3.2, 0.9 + lL * 0.55 + sub, 1.25, 0.9, 68, 46, 32, cx, cy, 12);
+      fLy = hLy + s * st,
+      fLz = 1.5 + lL * 0.55 + sub;
+
+    const kneeLowLx = kLx * 0.72 + fLx * 0.28,
+      kneeLowLy = kLy * 0.72 + fLy * 0.28,
+      kneeLowLz = kLz * 0.72 + fLz * 0.28;
+    const bootTopLx = kLx * 0.28 + fLx * 0.72,
+      bootTopLy = kLy * 0.28 + fLy * 0.72,
+      bootTopLz = kLz * 0.28 + fLz * 0.72;
+
+    pBone(hLx, hLy, hipZ, kLx, kLy, kLz, 2.35, 2.1, whtR, whtG, whtB, cx, cy, 12);
+    pBone(kLx, kLy, kLz, kneeLowLx, kneeLowLy, kneeLowLz, 2.05, 1.55, whtShR, whtShG, whtShB, cx, cy, 12);
+    // Белые обмотки (бинты) на голени
+    pBone(kneeLowLx, kneeLowLy, kneeLowLz, bootTopLx, bootTopLy, bootTopLz, 1.15, 1.05, wrpR, wrpG, wrpB, cx, cy, 11);
+    // Серо-голубой ботинок с высоким отворотом
+    pBone(bootTopLx, bootTopLy, bootTopLz, fLx, fLy, fLz, 1.35, 1.2, botR, botG, botB, cx, cy, 12);
+    pBone(fLx, fLy, 1.1 + lL * 0.55 + sub, fLx + c * 3.1, fLy + s * 3.1, 0.8 + lL * 0.55 + sub, 1.25, 0.9, botR, botG, botB, cx, cy, 12);
 
     // Правая нога
     const hRx = x + s * 2.3,
       hRy = y - c * 2.3;
     const kRx = hRx - c * (st * 0.6) + c * 1.0,
-      kRy = hRy - s * (st * 0.6) + s * 1.0;
+      kRy = hRy - s * (st * 0.6) + s * 1.0,
+      kRz = 9.8 + lR + sub;
     const fRx = hRx - c * st,
-      fRy = hRy - s * st;
-    pBone(hRx, hRy, 16.8 + sub + bob, kRx, kRy, 9.4 + lR + sub, 1.9, 1.45, 58, 52, 76, cx, cy, 11, !wat);
-    pBone(kRx, kRy, 9.4 + lR + sub, fRx, fRy, 1.8 + lR * 0.55 + sub, 1.45, 1.15, 76, 52, 36, cx, cy, 11);
-    pBone(fRx, fRy, 1.2 + lR * 0.55 + sub, fRx + c * 3.2, fRy + s * 3.2, 0.9 + lR * 0.55 + sub, 1.25, 0.9, 68, 46, 32, cx, cy, 12);
+      fRy = hRy - s * st,
+      fRz = 1.5 + lR * 0.55 + sub;
 
-    // Многослойная мантия с разрезом спереди (полы плаща обтекают ноги при ходьбе, а не образуют сплошной цилиндр)
-    const waistZ = 17.2 + sub + bob;
-    // Задняя и боковые полы мантии
-    pBone(x - c * 1.2, y - s * 1.2, waistZ, x - c * 2.6 + w.x * 1.6, y - s * 2.6 + w.y * 1.6, 3.2 + sub, 3.1, 4.1, 52, 44, 118, cx, cy, 11);
-    pBone(x - s * 2.6, y + c * 2.6, waistZ, kLx - s * 1.1, kLy + c * 1.1, 4.0 + sub, 2.0, 2.3, 60, 50, 134, cx, cy, 12);
-    pBone(x + s * 2.6, y - c * 2.6, waistZ, kRx + s * 1.1, kRy - c * 1.1, 4.0 + sub, 2.0, 2.3, 60, 50, 134, cx, cy, 12);
-    // Золотая кайма по краю левой и правой пол мантии
-    pBone(x + c * 1.8 - s * 1.6, y + s * 1.8 + c * 1.6, waistZ - 0.5, kLx + c * 0.6 - s * 1.2, kLy + s * 0.6 + c * 1.2, 4.2 + sub, 0.55, 0.55, 232, 186, 66, cx, cy, 13);
-    pBone(x + c * 1.8 + s * 1.6, y + s * 1.8 - c * 1.6, waistZ - 0.5, kRx + c * 0.6 + s * 1.2, kRy + s * 0.6 - c * 1.2, 4.2 + sub, 0.55, 0.55, 232, 186, 66, cx, cy, 13);
+    const kneeLowRx = kRx * 0.72 + fRx * 0.28,
+      kneeLowRy = kRy * 0.72 + fRy * 0.28,
+      kneeLowRz = kRz * 0.72 + fRz * 0.28;
+    const bootTopRx = kRx * 0.28 + fRx * 0.72,
+      bootTopRy = kRy * 0.28 + fRy * 0.72,
+      bootTopRz = kRz * 0.28 + fRz * 0.72;
 
-    // Торс с реалистичными мужскими пропорциями (талия -> грудная клетка -> плечи)
-    const shZ = waistZ + 9.6;
-    pBone(x, y, waistZ, x + c * 0.5, y + s * 0.5, shZ, 3.0, 3.9, 64, 54, 144, cx, cy, 13);
+    pBone(hRx, hRy, hipZ, kRx, kRy, kRz, 2.35, 2.1, whtR, whtG, whtB, cx, cy, 12);
+    pBone(kRx, kRy, kRz, kneeLowRx, kneeLowRy, kneeLowRz, 2.05, 1.55, whtShR, whtShG, whtShB, cx, cy, 12);
+    pBone(kneeLowRx, kneeLowRy, kneeLowRz, bootTopRx, bootTopRy, bootTopRz, 1.15, 1.05, wrpR, wrpG, wrpB, cx, cy, 11);
+    pBone(bootTopRx, bootTopRy, bootTopRz, fRx, fRy, fRz, 1.35, 1.2, botR, botG, botB, cx, cy, 12);
+    pBone(fRx, fRy, 1.1 + lR * 0.55 + sub, fRx + c * 3.1, fRy + s * 3.1, 0.8 + lR * 0.55 + sub, 1.25, 0.9, botR, botG, botB, cx, cy, 12);
 
-    // Кожаный ремень с золотой пряжкой и свисающей рунической лентой
-    pBone(x, y, waistZ - 0.2, x, y, waistZ + 1.4, 3.25, 3.2, 92, 60, 38, cx, cy, 11);
-    pCell(x + c * 3.1, y + s * 3.1, waistZ + 0.6, 1.0, 0.9, 238, 192, 68, cx, cy, 14);
-    pBone(
-      x + c * 2.8 - s * 1.1, y + s * 2.8 + c * 1.1, waistZ,
-      x + c * 3.6 - s * 1.1 + w.x * 1.5, y + s * 3.6 + c * 1.1 + w.y * 1.5, waistZ - 7.8,
-      0.95, 0.85, 224, 178, 60, cx, cy, 12
-    );
+    // Закруглённый подол белой туники спереди и сзади + складки на поясе
+    pBone(x + c * 1.8, y + s * 1.8, hipZ + 0.6, x + c * 2.2, y + s * 2.2, hipZ - 3.4, 2.25, 0.85, whtR, whtG, whtB, cx, cy, 13);
+    pBone(x - c * 1.8, y - s * 1.8, hipZ + 0.6, x - c * 2.2, y - s * 2.2, hipZ - 3.4, 2.25, 0.85, whtShR, whtShG, whtShB, cx, cy, 12);
 
-    // Накидка-пелерина на плечах и воротник
-    pBone(x + c * 0.4, y + s * 0.4, shZ - 2.4, x + c * 0.6, y + s * 0.6, shZ + 0.3, 4.3, 3.0, 86, 50, 158, cx, cy, 13);
-    pCell(x + c * 2.8, y + s * 2.8, shZ - 1.2, 0.95, 0.95, 248, 202, 74, cx, cy, 14);
+    // Торс в свободной белоснежной тунике со складками на талии и широким высоким воротом-хомутом
+    const shZ = hipZ + 9.8;
+    pBone(x, y, hipZ + 0.5, x + c * 0.4, y + s * 0.4, shZ, 2.75, 3.85, whtR, whtG, whtB, cx, cy, 13);
+    pBone(x, y, hipZ + 0.6, x + c * 0.15, y + s * 0.15, hipZ + 2.2, 2.85, 2.8, whtShR, whtShG, whtShB, cx, cy, 12);
+    pBone(x + c * 0.4, y + s * 0.4, shZ - 0.5, x + c * 0.6, y + s * 0.6, shZ + 1.6, 2.95, 2.55, whtR, whtG, whtB, cx, cy, 13);
+    pBone(x + c * 0.45, y + s * 0.45, shZ + 0.4, x + c * 0.55, y + s * 0.55, shZ + 1.0, 3.0, 2.85, whtShR, whtShG, whtShB, cx, cy, 12);
 
-    // Выраженная шея и голова с естественными пропорциями
-    const neckZ = shZ + 0.3;
-    const headZ = neckZ + 2.1;
-    const hx = x + c * 0.8,
-      hy = y + s * 0.8;
-    pBone(x + c * 0.6, y + s * 0.6, neckZ, hx, hy, headZ, 1.5, 1.45, 236, 196, 168, cx, cy, 11);
-    pBone(hx, hy, headZ, hx, hy, headZ + 4.8, 2.05, 1.95, 244, 204, 176, cx, cy, 13);
+    // Голова и бирюзовые глаза (без бороды)
+    const headZ = shZ + 1.7;
+    const hx = x + c * 0.75,
+      hy = y + s * 0.75;
+    pBone(hx, hy, headZ, hx, hy, headZ + 4.2, 1.95, 1.85, skR, skG, skB, cx, cy, 13);
+    pCell(hx + c * 1.85 - s * 0.72, hy + s * 1.85 + c * 0.72, headZ + 2.4, 0.52, 0.52, 54, 178, 148, cx, cy, 14);
+    pCell(hx + c * 1.85 + s * 0.72, hy + s * 1.85 - c * 0.72, headZ + 2.4, 0.52, 0.52, 54, 178, 148, cx, cy, 14);
 
-    // Глаза и густые седые брови
-    pCell(hx + c * 1.85 - s * 0.78, hy + s * 1.85 + c * 0.78, headZ + 3.1, 0.55, 0.55, 255, 182, 62, cx, cy, 14);
-    pCell(hx + c * 1.85 + s * 0.78, hy + s * 1.85 - c * 0.78, headZ + 3.1, 0.55, 0.55, 255, 182, 62, cx, cy, 14);
-    pBone(hx + c * 1.95 - s * 1.3, hy + s * 1.95 + c * 1.3, headZ + 3.7, hx + c * 1.95 + s * 1.3, hy + s * 1.95 - c * 1.3, headZ + 3.7, 0.55, 0.55, 236, 240, 248, cx, cy, 13);
+    // Растрёпанные мятно-бирюзовые волосы с двумя перевязанными рожками-пучками на макушке
+    pBone(hx - c * 0.25, hy - s * 0.25, headZ + 3.2, hx - c * 0.2, hy - s * 0.2, headZ + 4.9, 2.25, 1.95, hairR, hairG, hairB, cx, cy, 13);
+    pBone(hx - s * 1.4, hy + c * 1.4, headZ + 3.6, hx - s * 3.5 - c * 0.6, hy + c * 3.5 - s * 0.6, headZ + 4.4, 1.2, 0.3, hairHiR, hairHiG, hairHiB, cx, cy, 13);
+    pBone(hx + s * 1.4, hy - c * 1.4, headZ + 3.6, hx + s * 3.5 - c * 0.6, hy - c * 3.5 - s * 0.6, headZ + 4.4, 1.2, 0.3, hairHiR, hairHiG, hairHiB, cx, cy, 13);
+    pBone(hx - s * 1.3, hy + c * 1.3, headZ + 2.8, hx - s * 3.2 - c * 0.9, hy + c * 3.2 - s * 0.9, headZ + 2.1, 1.1, 0.3, hairR, hairG, hairB, cx, cy, 12);
+    pBone(hx + s * 1.3, hy - c * 1.3, headZ + 2.8, hx + s * 3.2 - c * 0.9, hy - c * 3.2 - s * 0.9, headZ + 2.1, 1.1, 0.3, hairR, hairG, hairB, cx, cy, 12);
+    pBone(hx - c * 1.2, hy - s * 1.2, headZ + 3.4, hx - c * 3.0, hy - s * 3.0, headZ + 2.6, 1.65, 0.55, hairR, hairG, hairB, cx, cy, 11);
+    pBone(hx + c * 0.8 - s * 0.6, hy + s * 0.8 + c * 0.6, headZ + 4.2, hx + c * 1.9 - s * 0.8, hy + s * 1.9 + c * 0.8, headZ + 2.8, 0.75, 0.25, hairHiR, hairHiG, hairHiB, cx, cy, 13);
+    pBone(hx + c * 0.8 + s * 0.6, hy + s * 0.8 - c * 0.6, headZ + 4.2, hx + c * 1.9 + s * 0.8, hy + s * 1.9 - c * 0.8, headZ + 2.8, 0.75, 0.25, hairHiR, hairHiG, hairHiB, cx, cy, 13);
 
-    // Седые усы и длинная многопрядная борода (колышется на ветру)
-    pBone(hx + c * 2.05 - s * 1.4, hy + s * 2.05 + c * 1.4, headZ + 1.8, hx + c * 2.05 + s * 1.4, hy + s * 2.05 - c * 1.4, headZ + 1.8, 0.75, 0.75, 234, 238, 246, cx, cy, 13);
-    const bwX = w.x * (2.2 + fl * 0.5),
-      bwY = w.y * (2.2 + fl * 0.5);
-    pBone(
-      hx + c * 1.9, hy + s * 1.9, headZ + 1.7,
-      hx + c * 2.9 + bwX * 0.5, hy + s * 2.9 + bwY * 0.5, waistZ + 2.5,
-      1.95, 1.45, 230, 236, 244, cx, cy, 13
-    );
-    pBone(
-      hx + c * 2.9 + bwX * 0.5, hy + s * 2.9 + bwY * 0.5, waistZ + 2.5,
-      hx + c * 3.2 + bwX, hy + s * 3.2 + bwY, waistZ - 3.6,
-      1.35, 0.45, 214, 222, 234, cx, cy, 12
-    );
+    // Два перевязанных бирюзовых рожка-пучка на макушке
+    pBone(hx - s * 1.0, hy + c * 1.0, headZ + 4.6, hx - s * 2.1 - c * 0.3, hy + c * 2.1 - s * 0.3, headZ + 7.4, 0.85, 0.55, hairHiR, hairHiG, hairHiB, cx, cy, 14);
+    pCell(hx - s * 1.5 - c * 0.15, hy + c * 1.5 - s * 0.15, headZ + 5.9, 0.82, 0.82, 72, 168, 134, cx, cy, 14);
+    pBone(hx + s * 1.0, hy - c * 1.0, headZ + 4.6, hx + s * 2.1 - c * 0.3, hy - c * 2.1 - s * 0.3, headZ + 7.4, 0.85, 0.55, hairHiR, hairHiG, hairHiB, cx, cy, 14);
+    pCell(hx + s * 1.5 - c * 0.15, hy - c * 1.5 - s * 0.15, headZ + 5.9, 0.82, 0.82, 72, 168, 134, cx, cy, 14);
 
-    // Седые волосы сзади
-    pBone(hx - c * 1.6, hy - s * 1.6, headZ + 3.4, hx - c * 3.0 + w.x * 2.0, hy - s * 3.0 + w.y * 2.0, waistZ + 2.2, 2.0, 1.35, 220, 228, 238, cx, cy, 11);
-
-    // Пропорциональная остроконечная шляпа волшебника
-    const hatZ = headZ + 4.4;
-    pBone(hx, hy, hatZ, hx, hy, hatZ + 0.8, 4.6, 4.4, 48, 38, 112, cx, cy, 12);
-    pBone(hx, hy, hatZ + 0.6, hx, hy, hatZ + 1.3, 2.8, 2.7, 238, 192, 68, cx, cy, 13);
-    pBone(hx, hy, hatZ + 1.1, hx - c * 1.1, hy - s * 1.1, hatZ + 6.2, 2.55, 1.25, 58, 46, 134, cx, cy, 13);
-    pBone(hx - c * 1.1, hy - s * 1.1, hatZ + 6.2, hx - c * 3.4 + w.x * 1.5, hy - s * 3.4 + w.y * 1.5, hatZ + 9.4 + fl * 0.35, 1.15, 0.35, 68, 54, 152, cx, cy, 12);
-
-    // Артикулированные руки (плечо -> локоть -> кисть) и анимация призыва огненной стены
+    // Руки в широких белых рукавах до локтя, забинтованные предплечья и красный боевой шест с золотыми наконечниками
     const cast = pl.castAnim || 0;
-    const lift = Math.sin(cast * Math.PI) * 4.0;
+    const lift = Math.sin(cast * Math.PI) * 3.8;
 
-    // Левая рука со сферой пламени
-    const sLx = x + c * 0.5 - s * 4.0,
-      sLy = y + s * 0.5 + c * 4.0;
-    const eLx = sLx + c * 1.2 - s * 1.3,
-      eLy = sLy + s * 1.2 + c * 1.3;
-    const hndLx = eLx + c * (2.8 + lift * 0.45) - s * 0.4,
-      hndLy = eLy + s * (2.8 + lift * 0.45) + c * 0.4;
-    pBone(sLx, sLy, shZ - 0.6, eLx, eLy, shZ - 4.4 + lift * 0.4, 1.55, 1.75, 64, 54, 144, cx, cy, 12);
-    pBone(eLx, eLy, shZ - 4.4 + lift * 0.4, hndLx, hndLy, shZ - 3.6 + lift, 1.75, 1.2, 76, 56, 158, cx, cy, 12);
-    pCell(hndLx, hndLy, shZ - 3.6 + lift, 1.0, 1.0, 244, 204, 176, cx, cy, 13);
+    const sRx = x + c * 0.4 + s * 3.8,
+      sRy = y + s * 0.4 - c * 3.8;
+    const eRx = sRx + c * 0.6 + s * 1.5,
+      eRy = sRy + s * 0.6 - c * 1.5;
+    const hndRx = eRx + c * (2.4 + lift * 0.6) + s * 0.2,
+      hndRy = eRy + s * (2.4 + lift * 0.6) - c * 0.2;
+    const hndRz = shZ - 6.6 + lift * 1.1;
+    pBone(sRx, sRy, shZ - 0.7, eRx, eRy, shZ - 4.4 + lift * 0.4, 1.85, 1.95, whtR, whtG, whtB, cx, cy, 12);
+    pBone(eRx, eRy, shZ - 4.4 + lift * 0.4, hndRx, hndRy, hndRz, 1.05, 0.9, wrpR, wrpG, wrpB, cx, cy, 12);
+    pCell(hndRx, hndRy, hndRz, 1.0, 1.0, skR, skG, skB, cx, cy, 13);
 
-    const orbPulse = 1.2 + Math.sin(tm * 14) * 0.3 + lift * 0.22;
-    pCell(hndLx + c * 0.7, hndLy + s * 0.7, shZ - 1.8 + lift, orbPulse, orbPulse, 255, 132, 36, cx, cy, 14);
+    const sLx = x + c * 0.4 - s * 3.8,
+      sLy = y + s * 0.4 + c * 3.8;
+    const eLx = sLx + c * 0.5 - s * 1.5,
+      eLy = sLy + s * 0.5 + c * 1.5;
+    const hndLx = eLx + c * 2.1 - s * 0.4,
+      hndLy = eLy + s * 2.1 + c * 0.4;
+    const hndLz = shZ - 6.8 + lift * 0.7;
+    pBone(sLx, sLy, shZ - 0.7, eLx, eLy, shZ - 4.4 + lift * 0.3, 1.85, 1.95, whtR, whtG, whtB, cx, cy, 12);
+    pBone(eLx, eLy, shZ - 4.4 + lift * 0.3, hndLx, hndLy, hndLz, 1.05, 0.9, wrpR, wrpG, wrpB, cx, cy, 12);
+    pCell(hndLx, hndLy, hndLz, 1.0, 1.0, skR, skG, skB, cx, cy, 13);
 
-    // Правая рука с древним посохом
-    const sRx = x + c * 0.5 + s * 4.0,
-      sRy = y + s * 0.5 - c * 4.0;
-    const eRx = sRx + c * 1.0 + s * 1.3,
-      eRy = sRy + s * 1.0 - c * 1.3;
-    const hndRx = eRx + c * 2.5 + s * 0.3,
-      hndRy = eRy + s * 2.5 - c * 0.3;
-    pBone(sRx, sRy, shZ - 0.6, eRx, eRy, shZ - 4.4 + lift * 0.3, 1.55, 1.75, 64, 54, 144, cx, cy, 12);
-    pBone(eRx, eRy, shZ - 4.4 + lift * 0.3, hndRx, hndRy, shZ - 3.8 + lift * 0.75, 1.75, 1.2, 76, 56, 158, cx, cy, 12);
-    pCell(hndRx, hndRy, shZ - 3.8 + lift * 0.75, 1.0, 1.0, 244, 204, 176, cx, cy, 13);
+    const stBotX = hndLx + c * 3.2 - s * 0.6,
+      stBotY = hndLy + s * 3.2 + c * 0.6,
+      stBotZ = 2.2 + lift * 0.8 + sub;
+    const stTopX = hndLx - c * 3.6 - s * 1.4,
+      stTopY = hndLy - s * 3.6 + c * 1.4,
+      stTopZ = shZ + 8.8 + lift * 0.9;
+    pBone(stBotX, stBotY, stBotZ, stTopX, stTopY, stTopZ, 0.9, 0.9, stfR, stfG, stfB, cx, cy, 12);
 
-    const stX = hndRx + c * 1.5,
-      stY = hndRy + s * 1.5;
-    const stTopZ = shZ + 9.2 + lift * 0.85;
-    pBone(stX, stY, 0.8 + sub, stX, stY, stTopZ, 0.95, 0.8, 118, 76, 42, cx, cy, 11, !wat);
-    pCell(stX, stY, stTopZ + 0.5, 1.45, 1.45, 238, 192, 68, cx, cy, 13);
-    pCell(stX, stY, stTopZ + 2.0, 1.55 + Math.sin(tm * 12) * 0.25, 1.55, 255, 96, 28, cx, cy, 14);
+    pBone(stBotX, stBotY, stBotZ, stBotX - c * 1.1 - s * 0.1, stBotY - s * 1.1 + c * 0.1, stBotZ + 2.4, 1.0, 1.0, capR, capG, capB, cx, cy, 13);
+    pCell(stBotX, stBotY, stBotZ - 0.3, 1.15, 1.15, gldR, gldG, gldB, cx, cy, 14);
+    pBone(stTopX, stTopY, stTopZ, stTopX + c * 1.1 + s * 0.1, stTopY + s * 1.1 - c * 0.1, stTopZ - 2.4, 1.0, 1.0, capR, capG, capB, cx, cy, 13);
+    pCell(stTopX, stTopY, stTopZ + 0.3, 1.15, 1.15, gldR, gldG, gldB, cx, cy, 14);
   }
   return drawMage;
 }

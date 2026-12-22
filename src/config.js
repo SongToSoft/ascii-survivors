@@ -2,6 +2,7 @@
 export function createConfig() {
   return {
     CELL: 10,
+    ZOOM: 1,
     VH: 203,
     AMB: .72,
     TDIST: 480,
