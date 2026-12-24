@@ -277,3 +277,10 @@ input[type=range] {
 
 #pause-modal .modal-title {
   color:#58a6ff}
+
+#victory-modal .modal-box {
+  border-color:#c084fc;
+  max-width:440px}
+
+#victory-modal .modal-title {
+  color:#e299ff}

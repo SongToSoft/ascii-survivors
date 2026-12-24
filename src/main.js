@@ -41,12 +41,13 @@ import {
 
 export function startGame(doc = document, target = window) {
   const hud = createHud(doc);
-  let gpu, input, loop, unbindCell, unbindZoom, unbindStart, unbindRestart, unbindUpgrade, unbindPause;
+  let gpu, input, loop, unbindCell, unbindZoom, unbindStart, unbindRestart, unbindUpgrade, unbindPause, unbindNextStage;
   let disposed = false;
   let isStarted = false;
   let isDead = false;
   let isChoosingUpgrade = false;
   let isPaused = false;
+  let isVictory = false;
   let config, surface, state;
   let lastInWater = false;
 
@@ -68,6 +69,7 @@ export function startGame(doc = document, target = window) {
     unbindRestart?.();
     unbindUpgrade?.();
     unbindPause?.();
+    unbindNextStage?.();
     gpu?.dispose();
     target.removeEventListener('resize', resize);
     target.removeEventListener('pagehide', dispose);
@@ -93,7 +95,7 @@ export function startGame(doc = document, target = window) {
     };
 
     const openNextUpgradeIfNeeded = () => {
-      if (state.pendingLevelUps > 0 && !isDead) {
+      if (state.pendingLevelUps > 0 && !isDead && !isVictory) {
         isChoosingUpgrade = true;
         hud.showLevelUp(state.player.lvl, rollUpgradeChoices());
       } else {
@@ -123,7 +125,7 @@ export function startGame(doc = document, target = window) {
     });
 
     unbindPause = hud.bindPause(() => {
-      if (!isStarted || isDead || isChoosingUpgrade) return;
+      if (!isStarted || isDead || isChoosingUpgrade || isVictory) return;
       isPaused = !isPaused;
       if (isPaused) {
         hud.showPause();
@@ -132,12 +134,26 @@ export function startGame(doc = document, target = window) {
       }
     });
 
+    unbindNextStage = hud.bindNextStage(() => {
+      if (!isVictory) return;
+      isVictory = false;
+      isDead = false;
+      isChoosingUpgrade = false;
+      isPaused = false;
+      state.stageCleared = false;
+      hud.hideVictory();
+      resetProgress(state, state.player.hero);
+      hud.update(state.player, surface, false, state.enemies);
+    });
+
     unbindStart = hud.bindStart(hero => {
       isStarted = true;
       isDead = false;
       isChoosingUpgrade = false;
       isPaused = false;
+      isVictory = false;
       hud.hidePause();
+      hud.hideVictory();
       resetProgress(state, hero);
       hud.update(state.player, surface, false, state.enemies);
     });
@@ -146,7 +162,9 @@ export function startGame(doc = document, target = window) {
       isDead = false;
       isChoosingUpgrade = false;
       isPaused = false;
+      isVictory = false;
       hud.hidePause();
+      hud.hideVictory();
       resetProgress(state, hero);
       hud.hideDeath();
       hud.update(state.player, surface, false, state.enemies);
@@ -155,7 +173,7 @@ export function startGame(doc = document, target = window) {
     loop = createGameLoop({
       onFps: value => hud.setFps(value),
       update(dt, wind) {
-        if (!isStarted || isDead || isChoosingUpgrade || isPaused) {
+        if (!isStarted || isDead || isChoosingUpgrade || isPaused || isVictory) {
           if (!isPaused) {
             emitAmbient(world, state.player, effects, surface);
             effects.updateParticles(dt, wind);
@@ -168,6 +186,9 @@ export function startGame(doc = document, target = window) {
         if (state.player.hp <= 0) {
           isDead = true;
           hud.showDeath(state.player);
+        } else if (state.stageCleared) {
+          isVictory = true;
+          hud.showVictory(state.player);
         } else if (state.pendingLevelUps > 0) {
           openNextUpgradeIfNeeded();
         }
