@@ -41,11 +41,12 @@ import {
 
 export function startGame(doc = document, target = window) {
   const hud = createHud(doc);
-  let gpu, input, loop, unbindCell, unbindZoom, unbindStart, unbindRestart, unbindUpgrade;
+  let gpu, input, loop, unbindCell, unbindZoom, unbindStart, unbindRestart, unbindUpgrade, unbindPause;
   let disposed = false;
   let isStarted = false;
   let isDead = false;
   let isChoosingUpgrade = false;
+  let isPaused = false;
   let config, surface, state;
   let lastInWater = false;
 
@@ -53,7 +54,7 @@ export function startGame(doc = document, target = window) {
     surface.resize(target.innerWidth, target.innerHeight);
     hud.setCell(config.CELL);
     hud.setZoom(config.ZOOM || 1);
-    if (state) hud.update(state.player, surface, lastInWater);
+    if (state) hud.update(state.player, surface, lastInWater, state.enemies);
   };
 
   function dispose() {
@@ -66,6 +67,7 @@ export function startGame(doc = document, target = window) {
     unbindStart?.();
     unbindRestart?.();
     unbindUpgrade?.();
+    unbindPause?.();
     gpu?.dispose();
     target.removeEventListener('resize', resize);
     target.removeEventListener('pagehide', dispose);
@@ -101,7 +103,7 @@ export function startGame(doc = document, target = window) {
     };
 
     unbindCell = hud.bindCell(value => {
-      config.CELL = Math.max(4, Math.min(20, Math.round(value) || 4));
+      config.CELL = Math.max(2, Math.min(20, Math.round(value) || 4));
       resize();
     });
     unbindZoom = hud.bindZoom(applyZoom);
@@ -116,39 +118,53 @@ export function startGame(doc = document, target = window) {
       if (!isChoosingUpgrade) return;
       upgrade.apply(state.player);
       state.pendingLevelUps = Math.max(0, state.pendingLevelUps - 1);
-      hud.update(state.player, surface, lastInWater);
+      hud.update(state.player, surface, lastInWater, state.enemies);
       openNextUpgradeIfNeeded();
+    });
+
+    unbindPause = hud.bindPause(() => {
+      if (!isStarted || isDead || isChoosingUpgrade) return;
+      isPaused = !isPaused;
+      if (isPaused) {
+        hud.showPause();
+      } else {
+        hud.hidePause();
+      }
     });
 
     unbindStart = hud.bindStart(hero => {
       isStarted = true;
       isDead = false;
       isChoosingUpgrade = false;
+      isPaused = false;
+      hud.hidePause();
       resetProgress(state, hero);
-      effects.spawnParts(-26, -26, 20, 26, 120, 238, 255, 14);
-      hud.update(state.player, surface, false);
+      hud.update(state.player, surface, false, state.enemies);
     });
     unbindRestart = hud.bindRestart(hero => {
       if (!isDead) return;
       isDead = false;
       isChoosingUpgrade = false;
+      isPaused = false;
+      hud.hidePause();
       resetProgress(state, hero);
-      effects.spawnParts(-26, -26, 20, 26, 120, 238, 255, 14);
       hud.hideDeath();
-      hud.update(state.player, surface, false);
+      hud.update(state.player, surface, false, state.enemies);
     });
-    hud.update(state.player, surface, false);
+    hud.update(state.player, surface, false, state.enemies);
     loop = createGameLoop({
       onFps: value => hud.setFps(value),
       update(dt, wind) {
-        if (!isStarted || isDead || isChoosingUpgrade) {
-          emitAmbient(world, state.player, effects, surface);
-          effects.updateParticles(dt, wind);
+        if (!isStarted || isDead || isChoosingUpgrade || isPaused) {
+          if (!isPaused) {
+            emitAmbient(world, state.player, effects, surface);
+            effects.updateParticles(dt, wind);
+          }
           return lastInWater;
         }
         lastInWater = updateGame(state, world, input.state, effects, dt, wind);
         emitAmbient(world, state.player, effects, surface);
-        hud.update(state.player, surface, lastInWater);
+        hud.update(state.player, surface, lastInWater, state.enemies);
         if (state.player.hp <= 0) {
           isDead = true;
           hud.showDeath(state.player);

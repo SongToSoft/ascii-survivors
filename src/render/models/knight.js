@@ -5,7 +5,6 @@ export function createDrawKnight(rasterizer, pl) {
   } = rasterizer;
 
   function drawKnight(cx, cy, w, tm, wat) {
-    // Частое красное мигание всего персонажа при получении урона
     const flash = pl.inv > 0 && Math.floor(pl.inv * 24) % 2 === 1;
     const tintR = r => (flash ? Math.min(255, r * 0.45 + 195) : r);
     const tintG = g => (flash ? g * 0.25 : g);
@@ -20,210 +19,190 @@ export function createDrawKnight(rasterizer, pl) {
       x,
       y,
       wp,
-      fc
+      sw,
+      fc,
+      lvl
     } = pl;
     const c = Math.cos(fc),
       s = Math.sin(fc),
       sub = wat ? -2.8 : 0;
 
-    // Реалистичная анатомия шага и пропорции тела (7.5 голов в рост)
-    const st = Math.sin(wp) * 5.8;
-    const lL = Math.max(0, Math.cos(wp)) * 3.1;
-    const lR = Math.max(0, -Math.cos(wp)) * 3.1;
+    // Уверенная тяжёлая поступь латного воина
+    const st = Math.sin(wp) * 5.6;
+    const lL = Math.max(0, Math.cos(wp)) * 2.9;
+    const lR = Math.max(0, -Math.cos(wp)) * 2.9;
     const bob = Math.abs(Math.sin(wp)) * 0.45;
-    const fl = Math.sin(tm * 4.0) * 0.8;
 
-    // Палитра с референса: жемчужно-белая сталь, тёплое золото, тёмно-коричневая кожа и тёмный поддоспешник
-    const whtR = 232, whtG = 236, whtB = 244;
-    const slvR = 196, slvG = 204, slvB = 218;
-    const shdR = 158, shdG = 166, shdB = 182;
-    const gldR = 228, gldG = 188, gldB = 82;
-    const lthR = 104, lthG = 62, lthB = 42;
-    const drkR = 34, drkG = 38, drkB = 46;
+    // Палитра с референса: зелёная жабья кожа со светлым подбородком, оранжевые глаза, кованая сталь и бордовый шарф/пояс
+    const frogR = 64, frogG = 136, frogB = 58;
+    const frogHiR = 104, frogHiG = 178, frogHiB = 82;
+    const jawR = 216, jawG = 222, jawB = 186;
+    const eyeR = 236, eyeG = 112, eyeB = 34;
+    const scfR = 136, scfG = 48, scfB = 38;
+    const scfHiR = 168, scfHiG = 66, scfHiB = 52;
+    const metDkR = 72, metDkG = 80, metDkB = 88;
+    const metR = 126, metG = 138, metB = 148;
+    const metHiR = 184, metHiG = 196, metHiB = 206;
+    const brnzR = 156, brnzG = 128, brnzB = 72;
+    const clthR = 158, clthG = 142, clthB = 108;
 
-    const hipZ = 17.0 + sub + bob;
+    const hipZ = 17.2 + sub + bob;
 
-    // Таз в светлых латах
-    pBone(x - s * 2.2, y + c * 2.2, hipZ, x + s * 2.2, y - c * 2.2, hipZ, 2.05, 2.05, slvR, slvG, slvB, cx, cy, 12);
+    // Бронированный таз
+    pBone(x - s * 2.4, y + c * 2.4, hipZ, x + s * 2.4, y - c * 2.4, hipZ, 2.35, 2.35, metDkR, metDkG, metDkB, cx, cy, 12);
 
-    // Левая нога: белые поножи -> наколенник с золотой кромкой -> сабатон
-    const hLx = x - s * 2.3,
-      hLy = y + c * 2.3;
-    const kLx = hLx + c * (st * 0.6 + 1.0),
-      kLy = hLy + s * (st * 0.6 + 1.0);
+    // Ноги в тяжёлых поножах с бронзовыми наколенниками
+    const hLx = x - s * 2.5,
+      hLy = y + c * 2.5;
+    const kLx = hLx + c * (st * 0.6 + 1.1),
+      kLy = hLy + s * (st * 0.6 + 1.1),
+      kLz = 9.6 + lL + sub;
     const fLx = hLx + c * st,
-      fLy = hLy + s * st;
-    pBone(hLx, hLy, hipZ, kLx, kLy, 9.6 + lL + sub, 1.9, 1.4, slvR, slvG, slvB, cx, cy, 12);
-    pCell(kLx + c * 0.55, kLy + s * 0.55, 9.6 + lL + sub, 1.3, 1.3, whtR, whtG, whtB, cx, cy, 13);
-    pBone(kLx, kLy, 9.6 + lL + sub, fLx, fLy, 1.9 + lL * 0.6 + sub, 1.4, 1.05, slvR, slvG, slvB, cx, cy, 12);
-    pBone(fLx, fLy, 1.3 + lL * 0.6 + sub, fLx + c * 3.2, fLy + s * 3.2, 0.9 + lL * 0.6 + sub, 1.2, 0.85, shdR, shdG, shdB, cx, cy, 12);
+      fLy = hLy + s * st,
+      fLz = 1.6 + lL * 0.55 + sub;
+    pBone(hLx, hLy, hipZ, kLx, kLy, kLz, 2.35, 1.85, metDkR, metDkG, metDkB, cx, cy, 12);
+    pCell(kLx + c * 0.6, kLy + s * 0.6, kLz, 1.55, 1.5, metHiR, metHiG, metHiB, cx, cy, 13);
+    pCell(kLx + c * 1.4, kLy + s * 1.4, kLz, 0.75, 0.75, brnzR, brnzG, brnzB, cx, cy, 14);
+    pBone(kLx, kLy, kLz, fLx, fLy, fLz, 1.85, 1.45, metR, metG, metB, cx, cy, 12);
+    pBone(fLx, fLy, 1.1 + lL * 0.55 + sub, fLx + c * 3.2, fLy + s * 3.2, 0.85 + lL * 0.55 + sub, 1.35, 0.95, metDkR, metDkG, metDkB, cx, cy, 12);
 
-    // Правая нога
-    const hRx = x + s * 2.3,
-      hRy = y - c * 2.3;
-    const kRx = hRx - c * (st * 0.6) + c * 1.0,
-      kRy = hRy - s * (st * 0.6) + s * 1.0;
+    const hRx = x + s * 2.5,
+      hRy = y - c * 2.5;
+    const kRx = hRx - c * (st * 0.6) + c * 1.1,
+      kRy = hRy - s * (st * 0.6) + s * 1.1,
+      kRz = 9.6 + lR + sub;
     const fRx = hRx - c * st,
-      fRy = hRy - s * st;
-    pBone(hRx, hRy, hipZ, kRx, kRy, 9.6 + lR + sub, 1.9, 1.4, slvR, slvG, slvB, cx, cy, 12);
-    pCell(kRx + c * 0.55, kRy + s * 0.55, 9.6 + lR + sub, 1.3, 1.3, whtR, whtG, whtB, cx, cy, 13);
-    pBone(kRx, kRy, 9.6 + lR + sub, fRx, fRy, 1.9 + lR * 0.6 + sub, 1.4, 1.05, slvR, slvG, slvB, cx, cy, 12);
-    pBone(fRx, fRy, 1.3 + lR * 0.6 + sub, fRx + c * 3.2, fRy + s * 3.2, 0.9 + lR * 0.6 + sub, 1.2, 0.85, shdR, shdG, shdB, cx, cy, 12);
+      fRy = hRy - s * st,
+      fRz = 1.6 + lR * 0.55 + sub;
+    pBone(hRx, hRy, hipZ, kRx, kRy, kRz, 2.35, 1.85, metDkR, metDkG, metDkB, cx, cy, 12);
+    pCell(kRx + c * 0.6, kRy + s * 0.6, kRz, 1.55, 1.5, metHiR, metHiG, metHiB, cx, cy, 13);
+    pCell(kRx + c * 1.4, kRy + s * 1.4, kRz, 0.75, 0.75, brnzR, brnzG, brnzB, cx, cy, 14);
+    pBone(kRx, kRy, kRz, fRx, fRy, fRz, 1.85, 1.45, metR, metG, metB, cx, cy, 12);
+    pBone(fRx, fRy, 1.1 + lR * 0.55 + sub, fRx + c * 3.2, fRy + s * 3.2, 0.85 + lR * 0.55 + sub, 1.35, 0.95, metDkR, metDkG, metDkB, cx, cy, 12);
 
-    // Длинная белая сюрко-юбка с золотыми вертикальными кантами и разрезом спереди (как на референсе)
-    // Задняя и боковые полы белой ткани
-    pBone(x - c * 1.1, y - s * 1.1, hipZ + 0.2, x - c * 2.2 + w.x * 1.1, y - s * 2.2 + w.y * 1.1, 3.8 + sub, 2.9, 3.6, whtR, whtG, whtB, cx, cy, 12);
-    pBone(x - s * 2.5, y + c * 2.5, hipZ + 0.2, kLx - s * 1.0, kLy + c * 1.0, 4.4 + sub, 1.9, 2.2, slvR, slvG, slvB, cx, cy, 12);
-    pBone(x + s * 2.5, y - c * 2.5, hipZ + 0.2, kRx + s * 1.0, kRy - c * 1.0, 4.4 + sub, 1.9, 2.2, slvR, slvG, slvB, cx, cy, 12);
-    // Золотые вертикальные полосы по краям переднего разреза юбки
-    pBone(x + c * 1.8 - s * 1.45, y + s * 1.8 + c * 1.45, hipZ - 0.4, kLx + c * 0.7 - s * 1.1, kLy + s * 0.7 + c * 1.1, 4.6 + sub, 0.55, 0.55, gldR, gldG, gldB, cx, cy, 13);
-    pBone(x + c * 1.8 + s * 1.45, y + s * 1.8 - c * 1.45, hipZ - 0.4, kRx + c * 0.7 + s * 1.1, kRy + s * 0.7 - c * 1.1, 4.6 + sub, 0.55, 0.55, gldR, gldG, gldB, cx, cy, 13);
+    // Боковые стальные набедренные щитки (тассеты), бежевая рваная повязка и бордовый тканевый пояс
+    pBone(x - s * 3.1, y + c * 3.1, hipZ + 0.5, x - s * 4.0 + c * 0.5, y + c * 4.0 + s * 0.5, hipZ - 5.2, 1.65, 2.05, metR, metG, metB, cx, cy, 13);
+    pBone(x + s * 3.1, y - c * 3.1, hipZ + 0.5, x + s * 4.0 + c * 0.5, y - c * 4.0 + s * 0.5, hipZ - 5.2, 1.65, 2.05, metR, metG, metB, cx, cy, 13);
+    // Бежевая набедренная повязка спереди
+    pBone(x + c * 2.5, y + s * 2.5, hipZ + 0.3, x + c * 2.9, y + s * 2.9, hipZ - 5.4, 1.65, 1.45, clthR, clthG, clthB, cx, cy, 12);
+    // Бордовый пояс с узлом спереди
+    pBone(x, y, hipZ + 0.1, x + c * 0.15, y + s * 0.15, hipZ + 2.0, 2.95, 2.85, scfR, scfG, scfB, cx, cy, 13);
+    pCell(x + c * 2.9, y + s * 2.9, hipZ + 1.0, 1.15, 1.05, scfHiR, scfHiG, scfHiB, cx, cy, 14);
 
-    // Заострённый белый набрюшник с золотой каймой и двойной коричневый ремень с золотыми бляхами
-    pBone(x + c * 2.2, y + s * 2.2, hipZ + 0.6, x + c * 2.7, y + s * 2.7, hipZ - 3.6, 1.75, 0.6, whtR, whtG, whtB, cx, cy, 13);
-    pBone(x + c * 2.25, y + s * 2.25, hipZ + 0.6, x + c * 2.75, y + s * 2.75, hipZ - 3.7, 1.85, 0.65, gldR, gldG, gldB, cx, cy, 12);
-
-    // Верхний коричневый ремень на талии с золотыми накладками
-    pBone(x, y, hipZ + 0.2, x, y, hipZ + 1.5, 2.95, 2.95, lthR, lthG, lthB, cx, cy, 11);
-    pCell(x + c * 2.85, y + s * 2.85, hipZ + 0.85, 1.0, 0.85, gldR, gldG, gldB, cx, cy, 14);
-    // Нижний портупейный ремень наискось с золотой пряжкой
-    pBone(x + s * 2.7, y - c * 2.7, hipZ - 0.2, x - s * 2.7 + c * 0.5, y + c * 2.7 + s * 0.5, hipZ - 1.9, 2.9, 2.85, lthR, lthG, lthB, cx, cy, 11);
-    pCell(x + c * 2.8 + s * 0.7, y + s * 2.8 - c * 0.7, hipZ - 0.85, 0.9, 0.8, gldR, gldG, gldB, cx, cy, 14);
-
-    // Белоснежная рельефная кираса с золотым медальоном совы в центре и золотым воротником
+    // Массивная кованая стальная кираса с центральным ребром жёсткости
     const shZ = hipZ + 9.8;
-    pBone(x, y, hipZ + 1.4, x + c * 0.4, y + s * 0.4, shZ, 2.85, 3.95, whtR, whtG, whtB, cx, cy, 13);
-    // Центральный круглый медальон совы в золотом кольце на груди
-    const medZ = hipZ + 5.6;
-    pCell(x + c * 2.8, y + s * 2.8, medZ, 1.65, 1.65, gldR, gldG, gldB, cx, cy, 13);
-    pCell(x + c * 2.95, y + s * 2.95, medZ, 1.25, 1.25, whtR, whtG, whtB, cx, cy, 14);
-    // Золотые чеканные дуги на груди и высокий ребристый горжет с золотым кантом
-    pBone(x + c * 2.1 - s * 2.4, y + s * 2.1 + c * 2.4, shZ - 1.4, x + c * 2.4 + s * 2.4, y + s * 2.4 - c * 2.4, shZ - 1.4, 0.6, 0.6, gldR, gldG, gldB, cx, cy, 13);
-    pBone(x + c * 0.4, y + s * 0.4, shZ - 0.4, x + c * 0.5, y + s * 0.5, shZ + 0.7, 2.65, 2.1, whtR, whtG, whtB, cx, cy, 13);
-    pBone(x + c * 0.45, y + s * 0.45, shZ + 0.5, x + c * 0.5, y + s * 0.5, shZ + 0.8, 2.15, 2.05, gldR, gldG, gldB, cx, cy, 14);
+    pBone(x, y, hipZ + 1.6, x + c * 0.5, y + s * 0.5, shZ, 2.95, 4.15, metR, metG, metB, cx, cy, 13);
+    // Выпуклая стальная грудная пластина с ярким бликом слева (как на референсе)
+    pCell(x + c * 2.9 - s * 1.2, y + s * 2.9 + c * 1.2, shZ - 3.4, 2.25, 2.35, metHiR, metHiG, metHiB, cx, cy, 14);
+    pCell(x + c * 2.9 + s * 1.2, y + s * 2.9 - c * 1.2, shZ - 3.4, 2.25, 2.35, metR, metG, metB, cx, cy, 13);
+    pBone(x + c * 3.3, y + s * 3.3, hipZ + 2.4, x + c * 3.7, y + s * 3.7, shZ - 0.8, 0.55, 0.55, metHiR, metHiG, metHiB, cx, cy, 14);
 
-    // Скульптурные белые наплечники с совиными крыльями, золотой каймой и ниспадающими белыми драпировками
+    // Объёмный бордово-терракотовый шарф-воротник вокруг шеи (как на референсе)
+    pBone(x + c * 0.4, y + s * 0.4, shZ - 0.5, x + c * 0.6, y + s * 0.6, shZ + 1.8, 3.25, 2.95, scfR, scfG, scfB, cx, cy, 13);
+    pBone(x + c * 0.5, y + s * 0.5, shZ + 0.4, x + c * 0.7, y + s * 0.7, shZ + 1.2, 3.35, 3.15, scfHiR, scfHiG, scfHiB, cx, cy, 14);
+
+    // Сегментированные остроконечные наплечники с рельефными пластинами (как на референсе)
     for (let side = -1; side <= 1; side += 2) {
-      const px = -s * side,
-        py = c * side;
-      const pBaseX = x + c * 0.3 + px * 4.3,
-        pBaseY = y + s * 0.3 + py * 4.3;
+      const rx = -s * side,
+        ry = c * side;
+      const p1x = x + c * 0.4 + rx * 3.5,
+        p1y = y + s * 0.4 + ry * 3.5;
+      const p2x = x + c * 0.4 + rx * 6.4,
+        p2y = y + s * 0.4 + ry * 6.4;
 
-      // Верхний рельефный купол наплечника (крыло совы)
-      pCell(pBaseX, pBaseY, shZ - 0.1, 2.15, 1.85, whtR, whtG, whtB, cx, cy, 13);
-      // Золотой рельефный контур крыла на наплечнике
-      pCell(pBaseX + c * 0.5 + px * 0.4, pBaseY + s * 0.5 + py * 0.4, shZ - 0.4, 1.55, 1.35, gldR, gldG, gldB, cx, cy, 13);
-      // Нижние перья наплечника
-      pCell(pBaseX + px * 0.5, pBaseY + py * 0.5, shZ - 1.5, 1.85, 1.6, slvR, slvG, slvB, cx, cy, 12);
-      // Короткая белая тканевая драпировка с золотой каймой, свисающая из-под наплечника
-      pBone(
-        pBaseX + px * 0.4, pBaseY + py * 0.4, shZ - 1.8,
-        pBaseX + px * 0.9 - c * 0.6 + w.x * 0.7, pBaseY + py * 0.9 - s * 0.6 + w.y * 0.7, shZ - 4.8 + fl * 0.2,
-        1.55, 1.75, whtR, whtG, whtB, cx, cy, 12
-      );
-      pCell(
-        pBaseX + px * 0.9 - c * 0.6 + w.x * 0.7, pBaseY + py * 0.9 - s * 0.6 + w.y * 0.7, shZ - 4.9 + fl * 0.2,
-        1.45, 0.55, gldR, gldG, gldB, cx, cy, 13
-      );
+      // Верхний гребень наплечника с острым внешним краем
+      pBone(p1x, p1y, shZ + 0.8, p2x, p2y, shZ - 0.6, 2.45, 1.55, metHiR, metHiG, metHiB, cx, cy, 14);
+      // Нижний сегмент-пластина наплечника
+      pBone(p1x + rx * 0.6, p1y + ry * 0.6, shZ - 1.3, p2x + rx * 0.5, p2y + ry * 0.5, shZ - 2.4, 2.25, 1.95, metDkR, metDkG, metDkB, cx, cy, 13);
     }
 
-    // Тёмный подшлемник на шее и белый шлем с совиным забралом (клюв, прорези глаз, перья на щеках, без плюмажа)
-    const neckZ = shZ + 0.6;
-    const headZ = neckZ + 2.0;
-    const hx = x + c * 0.7,
-      hy = y + s * 0.7;
-    pBone(x + c * 0.5, y + s * 0.5, neckZ, hx, hy, headZ, 1.45, 1.35, drkR, drkG, drkB, cx, cy, 10);
+    // Широкая зелёная голова жабьего рыцаря со светлым подбородком и выпуклыми оранжевыми глазами
+    const headZ = shZ + 1.6;
+    const hx = x + c * 0.85,
+      hy = y + s * 0.85;
 
-    // Купол белого бацинета с центральным гребнем и затылочным отворотом
-    pBone(hx, hy, headZ + 0.4, hx, hy, headZ + 4.8, 2.25, 1.9, whtR, whtG, whtB, cx, cy, 14);
-    pBone(hx - c * 0.6, hy - s * 0.6, headZ + 0.2, hx - c * 1.4, hy - s * 1.4, headZ + 2.4, 2.35, 2.15, slvR, slvG, slvB, cx, cy, 13);
+    // Нижняя светло-кремовая челюсть / подбородок жабы
+    pBone(hx + c * 0.3 - s * 1.4, hy + s * 0.3 + c * 1.4, headZ + 0.9, hx + c * 0.3 + s * 1.4, hy + s * 0.3 - c * 1.4, headZ + 0.9, 1.85, 1.85, jawR, jawG, jawB, cx, cy, 13);
+    pCell(hx + c * 1.5, hy + s * 1.5, headZ + 0.8, 1.75, 1.35, jawR, jawG, jawB, cx, cy, 13);
 
-    // Совиное забрало: заострённый «клюв»-переносица спереди и тёмные миндалевидные прорези глаз
-    pBone(hx + c * 2.1, hy + s * 2.1, headZ + 3.4, hx + c * 2.55, hy + s * 2.55, headZ + 0.5, 0.95, 0.45, whtR, whtG, whtB, cx, cy, 14);
-    pBone(hx + c * 2.0 - s * 1.25, hy + s * 2.0 + c * 1.25, headZ + 2.7, hx + c * 2.25 - s * 0.45, hy + s * 2.25 + c * 0.45, headZ + 2.3, 0.55, 0.5, drkR, drkG, drkB, cx, cy, 9);
-    pBone(hx + c * 2.0 + s * 1.25, hy + s * 2.0 - c * 1.25, headZ + 2.7, hx + c * 2.25 + s * 0.45, hy + s * 2.25 - c * 0.45, headZ + 2.3, 0.55, 0.5, drkR, drkG, drkB, cx, cy, 9);
-    // Рельефные перья-щёки забрала с обеих сторон
-    pCell(hx + c * 1.4 - s * 1.55, hy + s * 1.4 + c * 1.55, headZ + 1.3, 1.15, 1.05, slvR, slvG, slvB, cx, cy, 13);
-    pCell(hx + c * 1.4 + s * 1.55, hy + s * 1.4 - c * 1.55, headZ + 1.3, 1.15, 1.05, slvR, slvG, slvB, cx, cy, 13);
+    // Верхняя широкая зелёная часть головы жабы
+    pBone(hx - s * 1.2, hy + c * 1.2, headZ + 2.3, hx + s * 1.2, hy - c * 1.2, headZ + 2.3, 2.25, 2.25, frogR, frogG, frogB, cx, cy, 13);
+    pCell(hx + c * 1.1, hy + s * 1.1, headZ + 2.2, 2.15, 1.65, frogHiR, frogHiG, frogHiB, cx, cy, 13);
+    // Ноздри на морде жабы
+    pCell(hx + c * 2.5 - s * 0.55, hy + s * 2.5 + c * 0.55, headZ + 2.3, 0.35, 0.35, 24, 52, 24, cx, cy, 14);
+    pCell(hx + c * 2.5 + s * 0.55, hy + s * 2.5 - c * 0.55, headZ + 2.3, 0.35, 0.35, 24, 52, 24, cx, cy, 14);
 
-    // Левая рука: сегментированные бело-золотые латы, тёмный сгиб локтя и коричневые ножны с золотым устьем
-    const sLx = x + c * 0.3 - s * 4.5,
-      sLy = y + s * 0.3 + c * 4.5;
-    const eLx = sLx - c * 0.5 - s * 1.5,
-      eLy = sLy - s * 0.5 + c * 1.5;
-    const hndLx = eLx + c * 2.8 - s * 0.5,
-      hndLy = eLy + s * 2.8 + c * 0.5;
-    pBone(sLx, sLy, shZ - 1.2, eLx, eLy, shZ - 4.6, 1.35, 1.15, whtR, whtG, whtB, cx, cy, 12);
-    // Золотые полосы сегментов плеча и тёмный локоть
-    pCell((sLx + eLx) * 0.5, (sLy + eLy) * 0.5, shZ - 2.9, 1.35, 1.35, gldR, gldG, gldB, cx, cy, 13);
-    pCell(eLx, eLy, shZ - 4.6, 1.15, 1.15, drkR, drkG, drkB, cx, cy, 11);
-    pBone(eLx, eLy, shZ - 4.6, hndLx, hndLy, shZ - 6.8, 1.15, 1.0, whtR, whtG, whtB, cx, cy, 13);
-    pCell(hndLx, hndLy, shZ - 6.9, 1.1, 1.1, slvR, slvG, slvB, cx, cy, 13);
+    // Крупные выпуклые оранжево-янтарные глаза наверху головы с тёмными зрачками (как на референсе)
+    for (let side = -1; side <= 1; side += 2) {
+      const rx = -s * side,
+        ry = c * side;
+      const ex = hx + c * 0.6 + rx * 1.45;
+      const ey = hy + s * 0.6 + ry * 1.45;
+      const ez = headZ + 3.9;
+      // Надбровный бугорок
+      pCell(ex - c * 0.2, ey - s * 0.2, ez + 0.2, 1.15, 1.15, frogR, frogG, frogB, cx, cy, 13);
+      // Оранжевая радужка глаза
+      pCell(ex + c * 0.45, ey + s * 0.45, ez, 0.95, 0.95, eyeR, eyeG, eyeB, cx, cy, 14);
+      // Тёмный зрачок
+      pCell(ex + c * 0.85, ey + s * 0.85, ez + 0.05, 0.45, 0.45, 22, 18, 20, cx, cy, 14);
+    }
 
-    // Коричневые ножны с золотым устьем у левого бедра (вместо синего щита)
-    const scbTopX = hndLx + c * 0.8 - s * 0.4,
-      scbTopY = hndLy + s * 0.8 + c * 0.4,
-      scbTopZ = hipZ + 0.6;
-    const scbEndX = x - c * 6.8 - s * 5.2,
-      scbEndY = y - s * 6.8 + c * 5.2,
-      scbEndZ = hipZ - 7.8;
-pBone(scbTopX, scbTopY, scbTopZ, scbEndX, scbEndY, scbEndZ, 0.95, 0.55, lthR, lthG, lthB, cx, cy, 12);
-// Золотое устье и наконечник ножен
-pBone(scbTopX, scbTopY, scbTopZ, scbTopX - c * 1.4 - s * 0.8, scbTopY - s * 1.4 + c * 0.8, scbTopZ - 1.5, 1.15, 1.05, gldR, gldG, gldB, cx, cy, 14);
-pCell(scbEndX, scbEndY, scbEndZ, 0.65, 0.65, gldR, gldG, gldB, cx, cy, 13);
-// Прогрессия уровня рыцаря: большая амплитуда замаха и удлинённый клинок
-const lvlBonus = Math.min(10, Math.max(0, (pl.lvl || 1) - 1));
-const swingAmp = 0.68 + lvlBonus * 0.065;
-const bladeLen = 28 + lvlBonus * 1.4;
-const swPhase = pl.sw * 5.2,
-swSin = Math.sin(swPhase),
-swVel = Math.cos(swPhase),
-swA = fc - 0.38 + swSin * swingAmp,
-sc = Math.cos(swA),
-ss = Math.sin(swA);
-// Правая рука в бело-золотых латах с длинным прямым мечом и золотой гардой
-const sRx = x + c * 0.3 + s * 4.5,
-sRy = y + s * 0.3 - c * 4.5;
-const eRx = sRx + sc * 2.1 + s * 1.1,
-eRy = sRy + ss * 2.1 - c * 1.1;
-const hndRx = eRx + sc * 3.1,
-hndRy = eRy + ss * 3.1;
-pBone(sRx, sRy, shZ - 1.2, eRx, eRy, shZ - 4.4, 1.35, 1.15, whtR, whtG, whtB, cx, cy, 12);
-pCell((sRx + eRx) * 0.5, (sRy + eRy) * 0.5, shZ - 2.8, 1.35, 1.35, gldR, gldG, gldB, cx, cy, 13);
-pCell(eRx, eRy, shZ - 4.4, 1.15, 1.15, drkR, drkG, drkB, cx, cy, 11);
-pBone(eRx, eRy, shZ - 4.4, hndRx, hndRy, shZ - 6.4, 1.15, 1.0, whtR, whtG, whtB, cx, cy, 13);
-pCell(hndRx, hndRy, shZ - 6.4, 1.1, 1.1, slvR, slvG, slvB, cx, cy, 13);
-const hiltZ = shZ - 6.6;
-pCell(hndRx - sc * 2.2, hndRy - ss * 2.2, hiltZ - 0.3, 1.05, 1.05, gldR, gldG, gldB, cx, cy, 13);
-pBone(hndRx - sc * 1.8, hndRy - ss * 1.8, hiltZ - 0.2, hndRx + sc * 2.2, hndRy + ss * 2.2, hiltZ + 0.4, 0.8, 0.8, lthR, lthG, lthB, cx, cy, 10);
-const gX = hndRx + sc * 2.3,
-gY = hndRy + ss * 2.3;
-pBone(gX - ss * 3.8, gY + sc * 3.8, hiltZ + 0.4, gX + ss * 3.8, gY - sc * 3.8, hiltZ + 0.4, 0.85, 0.85, gldR, gldG, gldB, cx, cy, 13);
-pBone(gX, gY, hiltZ + 0.5, hndRx + sc * bladeLen, hndRy + ss * bladeLen, hiltZ + 5.8, 1.45, 0.45, 244, 248, 255, cx, cy, 14);
-// Дуга удара мечом (светло-золотистое сияние клинка)
-if (swVel > 0.15) {
-const arcSteps = 7 + Math.floor(lvlBonus * 0.4);
-const trailSpan = (0.85 + lvlBonus * 0.08) * swVel;
-for (let i = 1; i <= arcSteps; i++) {
-const t = i / arcSteps;
-const fade = (1 - t) * swVel;
-const prevA = swA - t * trailSpan;
-const pc = Math.cos(prevA),
-ps = Math.sin(prevA);
-const rIn = 13 + t * 5,
-rOut = (bladeLen + 1.5) - t * 2.5;
-const zArc = hiltZ + 3.8 - t * 1.6;
-const lum = 0.35 + fade * 0.65;
-const ch = fade > 0.55 ? 13 : (fade > 0.3 ? 10 : 6);
-rawBone(
-hndRx + pc * rIn, hndRy + ps * rIn, zArc,
-hndRx + pc * rOut, hndRy + ps * rOut, zArc + 1.1,
-1.2 * fade + 0.3, 0.45 * fade + 0.2,
-Math.round(248 * lum), Math.round(224 * lum), Math.round(146 * lum),
-cx, cy, ch
+    // Руки в шипастых стальных наручах и тёмных перчатках
+    const lvlBonus = Math.min(10, Math.max(0, (lvl || 1) - 1));
+    const swingAmp = 0.68 + lvlBonus * 0.065;
+    const swAng = fc - 0.38 + Math.sin(sw * 5.2) * swingAmp;
+    const sc = Math.cos(swAng),
+      ss = Math.sin(swAng);
+
+    // Левая рука с шипастым латным наручем (как на референсе)
+    const sLx = x + c * 0.4 - s * 4.2,
+      sLy = y + s * 0.4 + c * 4.2;
+    const eLx = sLx - c * 0.4 - s * 1.6,
+      eLy = sLy - s * 0.4 + c * 1.6;
+    const hndLx = eLx + c * 2.2 - s * 0.4,
+      hndLy = eLy + s * 2.2 + c * 0.4;
+    pBone(sLx, sLy, shZ - 1.0, eLx, eLy, shZ - 4.8, 1.55, 1.35, metDkR, metDkG, metDkB, cx, cy, 12);
+    pBone(eLx, eLy, shZ - 4.8, hndLx, hndLy, shZ - 7.4, 1.5, 1.25, metR, metG, metB, cx, cy, 13);
+    // Шипы на наруче
+    pBone(eLx - s * 0.8, eLy + c * 0.8, shZ - 5.2, eLx - s * 2.4 - c * 0.5, eLy + c * 2.4 - s * 0.5, shZ - 4.4, 0.65, 0.2, metHiR, metHiG, metHiB, cx, cy, 14);
+    pCell(hndLx, hndLy, shZ - 7.7, 1.15, 1.15, 46, 38, 36, cx, cy, 13);
+
+    // Правая рука, держащая длинный двуручный меч
+    const sRx = x + c * 0.4 + s * 4.2,
+      sRy = y + s * 0.4 - c * 4.2;
+    const eRx = sRx + sc * 1.4 + s * 1.5,
+      eRy = sRy + ss * 1.4 - c * 1.5;
+    const hndRx = eRx + sc * 2.8,
+      hndRy = eRy + ss * 2.8;
+    const hndRz = shZ - 5.8 + Math.sin(sw * 5.2) * 1.4;
+    pBone(sRx, sRy, shZ - 1.0, eRx, eRy, shZ - 4.4, 1.55, 1.35, metDkR, metDkG, metDkB, cx, cy, 12);
+    pBone(eRx, eRy, shZ - 4.4, hndRx, hndRy, hndRz, 1.5, 1.25, metR, metG, metB, cx, cy, 13);
+    pBone(eRx + s * 0.8, eRy - c * 0.8, shZ - 4.8, eRx + s * 2.4 - c * 0.5, eRy - c * 2.4 - s * 0.5, shZ - 4.0, 0.65, 0.2, metHiR, metHiG, metHiB, cx, cy, 14);
+    pCell(hndRx, hndRy, hndRz, 1.15, 1.15, 46, 38, 36, cx, cy, 13);
+
+    // Двуручный меч с бронзовой гардой и полированным стальным клинком
+    const bladeLen = 28 + lvlBonus * 1.8;
+    const hiltBackX = hndRx - sc * 3.8,
+      hiltBackY = hndRy - ss * 3.8,
+      hiltBackZ = hndRz - 0.8;
+    const guardX = hndRx + sc * 2.2,
+      guardY = hndRy + ss * 2.2,
+      guardZ = hndRz + 0.5;
+const tipX = guardX + sc * bladeLen,
+tipY = guardY + ss * bladeLen,
+tipZ = guardZ + 3.2;
+// Рукоять и бронзовое навершие
+pBone(hiltBackX, hiltBackY, hiltBackZ, guardX, guardY, guardZ, 0.75, 0.75, 62, 42, 34, cx, cy, 12);
+pCell(hiltBackX, hiltBackY, hiltBackZ, 1.05, 1.05, brnzR, brnzG, brnzB, cx, cy, 14);
+// Широкая бронзовая гарда
+pBone(
+guardX - ss * 4.2, guardY + sc * 4.2, guardZ - 0.3,
+guardX + ss * 4.2, guardY - sc * 4.2, guardZ + 0.3,
+0.85, 0.85, brnzR, brnzG, brnzB, cx, cy, 14
 );
-}
-}
+// Стальной клинок с ярким ребром
+pBone(guardX, guardY, guardZ, tipX, tipY, tipZ, 1.35, 0.35, metHiR, metHiG, metHiB, cx, cy, 14);
+pBone(guardX, guardY, guardZ - 0.2, tipX, tipY, tipZ - 0.2, 1.55, 0.45, metR, metG, metB, cx, cy, 13);
 }
 return drawKnight;
 }

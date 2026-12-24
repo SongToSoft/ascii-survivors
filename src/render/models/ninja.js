@@ -56,13 +56,11 @@ export function createDrawNinja(rasterizer, pl) {
       fLy = hLy + s * st;
     pBone(hLx, hLy, hipZ, kLx, kLy, 9.8 + lL + sub, 2.05, 1.35, blkR, blkG, blkB, cx, cy, 12);
     pCell(kLx + c * 0.45, kLy + s * 0.45, 9.8 + lL + sub, 1.2, 1.2, blkHiR, blkHiG, blkHiB, cx, cy, 13);
-    // Голень: верхняя часть в чёрных леггинсах, ниже — высокий красный сапог
     const bootTopLx = (kLx + fLx) * 0.5,
       bootTopLy = (kLy + fLy) * 0.5,
       bootTopLz = 6.4 + lL * 0.8 + sub;
     pBone(kLx, kLy, 9.8 + lL + sub, bootTopLx, bootTopLy, bootTopLz, 1.3, 1.25, blkR, blkG, blkB, cx, cy, 11);
     pBone(bootTopLx, bootTopLy, bootTopLz, fLx, fLy, 1.8 + lL * 0.6 + sub, 1.35, 1.1, redR, redG, redB, cx, cy, 12);
-    // Ремешок на голенище и красная сандалия-сапог с открытым носком
     pCell(bootTopLx, bootTopLy, bootTopLz - 0.3, 1.4, 1.4, blkR, blkG, blkB, cx, cy, 11);
     pBone(fLx, fLy, 1.2 + lL * 0.6 + sub, fLx + c * 2.3, fLy + s * 2.3, 0.95 + lL * 0.6 + sub, 1.2, 0.95, redHiR, redHiG, redHiB, cx, cy, 12);
     pBone(fLx + c * 2.3, fLy + s * 2.3, 0.9 + lL * 0.6 + sub, fLx + c * 3.1, fLy + s * 3.1, 0.75 + lL * 0.6 + sub, 0.9, 0.75, skR, skG, skB, cx, cy, 13);
@@ -88,9 +86,7 @@ export function createDrawNinja(rasterizer, pl) {
     // Широкий багрово-красный пояс-оби на талии с плетёным верёвочным шнуром и свисающими спереди концами ленты
     const waistZ = hipZ + 0.6;
     pBone(x, y, waistZ, x + c * 0.15, y + s * 0.15, waistZ + 2.3, 2.45, 2.3, redR, redG, redB, cx, cy, 12);
-    // Золотисто-коричневый верёвочный шнур поверх красного пояса
     pBone(x + c * 0.1, y + s * 0.1, waistZ + 1.3, x + c * 0.12, y + s * 0.12, waistZ + 1.9, 2.52, 2.5, 168, 126, 74, cx, cy, 13);
-    // Узел и две свисающие спереди красные ленты пояса
     pCell(x + c * 2.4, y + s * 2.4, waistZ + 1.1, 0.95, 0.9, redHiR, redHiG, redHiB, cx, cy, 14);
     pBone(
       x + c * 2.4 - s * 0.6, y + s * 2.4 + c * 0.6, waistZ + 0.7,
@@ -103,19 +99,18 @@ export function createDrawNinja(rasterizer, pl) {
       0.7, 0.85, redHiR, redHiG, redHiB, cx, cy, 12
     );
 
-    // Открытая полоска живота (светлая кожа от красного пояса до чёрного кроп-топа)
+    // Открытая полоска живота
     const midriffZ0 = waistZ + 2.3;
     const midriffZ1 = midriffZ0 + 2.2;
     pBone(x + c * 0.15, y + s * 0.15, midriffZ0, x + c * 0.35, y + s * 0.35, midriffZ1, 2.22, 2.38, skR, skG, skB, cx, cy, 12);
     pCell(x + c * 2.2, y + s * 2.2, midriffZ0 + 0.9, 0.55, 0.55, 214, 168, 144, cx, cy, 10);
 
-    // Чёрный кроп-топ с закрытой горловиной (американская пройма — открытые плечи)
+    // Чёрный кроп-топ с закрытой горловиной
     const shZ = hipZ + 10.4;
     pBone(x + c * 0.35, y + s * 0.35, midriffZ1, x + c * 0.65, y + s * 0.65, shZ, 2.45, 2.85, blkR, blkG, blkB, cx, cy, 12);
-    // Сужающийся вверх воротник-стойка кроп-топа
     pBone(x + c * 0.65, y + s * 0.65, shZ - 0.2, x + c * 0.8, y + s * 0.8, shZ + 2.3, 1.85, 1.45, blkR, blkG, blkB, cx, cy, 13);
 
-    // Выраженная грудь в облегающем чёрном топе с мягким глянцевым бликом (как на арте)
+    // Выраженная грудь в облегающем чёрном топе с мягким глянцевым бликом
     const bustZ = midriffZ1 + 2.4;
     pCell(x + c * 2.2 - s * 1.3, y + s * 2.2 + c * 1.3, bustZ, 1.85, 1.75, blkR, blkG, blkB, cx, cy, 13);
     pCell(x + c * 2.2 + s * 1.3, y + s * 2.2 - c * 1.3, bustZ, 1.85, 1.75, blkR, blkG, blkB, cx, cy, 13);
@@ -123,7 +118,7 @@ export function createDrawNinja(rasterizer, pl) {
     pCell(x + c * 2.45 - s * 1.3, y + s * 2.45 + c * 1.3, bustZ + 0.45, 1.15, 1.1, blkHiR, blkHiG, blkHiB, cx, cy, 14);
     pCell(x + c * 2.45 + s * 1.3, y + s * 2.45 - c * 1.3, bustZ + 0.45, 1.15, 1.1, blkHiR, blkHiG, blkHiB, cx, cy, 14);
 
-    // Две рукояти катан за спиной (торчат крест-накрест выше плеч)
+    // Две рукояти катан за спиной
     const backPlaneX = x - c * 2.2,
       backPlaneY = y - s * 2.2;
     pBone(backPlaneX - s * 1.2, backPlaneY + c * 1.2, shZ - 1.5, backPlaneX - s * 3.8 - c * 0.6, backPlaneY + c * 3.8 - s * 0.6, shZ + 3.6, 0.55, 0.55, 42, 44, 52, cx, cy, 12);
@@ -131,39 +126,40 @@ export function createDrawNinja(rasterizer, pl) {
     pBone(backPlaneX + s * 1.2, backPlaneY - c * 1.2, shZ - 1.5, backPlaneX + s * 3.8 - c * 0.6, backPlaneY - c * 3.8 - s * 0.6, shZ + 3.6, 0.55, 0.55, 42, 44, 52, cx, cy, 12);
     pCell(backPlaneX + s * 3.9 - c * 0.6, backPlaneY - c * 3.9 - s * 0.6, shZ + 3.8, 0.7, 0.7, 198, 168, 92, cx, cy, 14);
 
-    // Открытое лицо, красные глаза и висячие серьги
+    // Открытое лицо (высота черепа ограничена ниже купола волос, чтобы голова не проглядывала при движении)
     const headZ = shZ + 2.3;
     const hx = x + c * 0.95,
       hy = y + s * 0.95;
-    pBone(hx, hy, headZ, hx, hy, headZ + 4.0, 1.9, 1.8, skR, skG, skB, cx, cy, 13);
+    pBone(hx, hy, headZ, hx, hy, headZ + 3.1, 1.85, 1.72, skR, skG, skB, cx, cy, 13);
 
     // Красные глаза
-    pCell(hx + c * 1.85 - s * 0.75, hy + s * 1.85 + c * 0.75, headZ + 2.5, 0.55, 0.55, 224, 46, 62, cx, cy, 14);
-    pCell(hx + c * 1.85 + s * 0.75, hy + s * 1.85 - c * 0.75, headZ + 2.5, 0.55, 0.55, 224, 46, 62, cx, cy, 14);
+    pCell(hx + c * 1.82 - s * 0.72, hy + s * 1.82 + c * 0.72, headZ + 2.35, 0.52, 0.52, 224, 46, 62, cx, cy, 14);
+    pCell(hx + c * 1.82 + s * 0.72, hy + s * 1.82 - c * 0.72, headZ + 2.35, 0.52, 0.52, 224, 46, 62, cx, cy, 14);
 
     // Короткие ушки и красные висячие серьги
-    pBone(hx - s * 1.7, hy + c * 1.7, headZ + 2.3, hx - s * 2.4 - c * 0.8, hy + c * 2.4 - s * 0.8, headZ + 2.8, 0.5, 0.25, skR, skG, skB, cx, cy, 12);
-    pBone(hx + s * 1.7, hy - c * 1.7, headZ + 2.3, hx + s * 2.4 - c * 0.8, hy - c * 2.4 - s * 0.8, headZ + 2.8, 0.5, 0.25, skR, skG, skB, cx, cy, 12);
-    pCell(hx - s * 1.9, hy + c * 1.9, headZ + 1.2, 0.45, 0.45, redHiR, redHiG, redHiB, cx, cy, 14);
-    pCell(hx + s * 1.9, hy - c * 1.9, headZ + 1.2, 0.45, 0.45, redHiR, redHiG, redHiB, cx, cy, 14);
+    pBone(hx - s * 1.65, hy + c * 1.65, headZ + 2.1, hx - s * 2.3 - c * 0.8, hy + c * 2.3 - s * 0.8, headZ + 2.6, 0.48, 0.24, skR, skG, skB, cx, cy, 12);
+    pBone(hx + s * 1.65, hy - c * 1.65, headZ + 2.1, hx + s * 2.3 - c * 0.8, hy - c * 2.3 - s * 0.8, headZ + 2.6, 0.48, 0.24, skR, skG, skB, cx, cy, 12);
+    pCell(hx - s * 1.85, hy + c * 1.85, headZ + 1.1, 0.45, 0.45, redHiR, redHiG, redHiB, cx, cy, 14);
+    pCell(hx + s * 1.85, hy - c * 1.85, headZ + 1.1, 0.45, 0.45, redHiR, redHiG, redHiB, cx, cy, 14);
 
-    // Чёрно-фиолетовые волосы: плотный купол + ровная прямая чёлка до бровей + длинное полотно строго за спиной
-    pBone(hx - c * 0.2, hy - s * 0.2, headZ + 3.2, hx - c * 0.15, hy - s * 0.15, headZ + 5.1, 2.2, 1.85, hairR, hairG, hairB, cx, cy, 13);
+    // Плотный монолитный купол чёрно-фиолетовых волос (полностью перекрывает верх и затылок черепа)
+    pBone(hx - c * 0.35, hy - s * 0.35, headZ + 2.65, hx - c * 0.25, hy - s * 0.25, headZ + 5.2, 2.45, 2.0, hairR, hairG, hairB, cx, cy, 13);
     // Ровная прямая чёлка на лбу
-    pBone(hx + c * 1.55 - s * 1.15, hy + s * 1.55 + c * 1.15, headZ + 3.4, hx + c * 1.55 + s * 1.15, hy + s * 1.55 - c * 1.15, headZ + 3.4, 0.75, 0.75, hairR, hairG, hairB, cx, cy, 13);
+    pBone(hx + c * 1.45 - s * 1.25, hy + s * 1.45 + c * 1.25, headZ + 3.25, hx + c * 1.45 + s * 1.25, hy + s * 1.45 - c * 1.25, headZ + 3.25, 0.9, 0.9, hairR, hairG, hairB, cx, cy, 13);
     // Боковые обрамляющие пряди по бокам лица до ключиц
-    pBone(hx + c * 0.4 - s * 1.75, hy + s * 0.4 + c * 1.75, headZ + 3.6, hx + c * 0.6 - s * 1.85, hy + s * 0.6 + c * 1.85, shZ + 0.2, 0.65, 0.45, hairR, hairG, hairB, cx, cy, 12);
-    pBone(hx + c * 0.4 + s * 1.75, hy + s * 0.4 - c * 1.75, headZ + 3.6, hx + c * 0.6 + s * 1.85, hy + s * 0.6 - c * 1.85, shZ + 0.2, 0.65, 0.45, hairR, hairG, hairB, cx, cy, 12);
+    pBone(hx + c * 0.25 - s * 1.75, hy + s * 0.25 + c * 1.75, headZ + 3.5, hx + c * 0.55 - s * 1.85, hy + s * 0.55 + c * 1.85, shZ + 0.2, 0.78, 0.5, hairR, hairG, hairB, cx, cy, 12);
+    pBone(hx + c * 0.25 + s * 1.75, hy + s * 0.25 - c * 1.75, headZ + 3.5, hx + c * 0.55 + s * 1.85, hy + s * 0.55 - c * 1.85, shZ + 0.2, 0.78, 0.5, hairR, hairG, hairB, cx, cy, 12);
 
-    // Длинное прямое полотно чёрных волос строго позади спины (не проходит сквозь грудь и тело)
-    const backTopX = hx - c * 1.5,
-      backTopY = hy - s * 1.5;
+    // Длинное прямое полотно чёрных волос строго позади спины (плотно стыкуется с куполом головы)
+    const backTopX = hx - c * 1.15,
+      backTopY = hy - s * 1.15;
     const backMidX = x - c * 2.8,
       backMidY = y - s * 2.8;
     const backLowX = x - c * 3.2 + w.x * 0.75,
-backLowY = y - s * 3.2 + w.y * 0.75;
-pBone(backTopX, backTopY, headZ + 3.8, backMidX, backMidY, hipZ + 5.2, 2.2, 2.1, hairR, hairG, hairB, cx, cy, 12);
-pBone(backMidX, backMidY, hipZ + 5.2, backLowX, backLowY, hipZ + 0.8 + fl * 0.25, 2.05, 1.65, hairR, hairG, hairB, cx, cy, 11);
+      backLowY = y - s * 3.2 + w.y * 0.75;
+    pBone(backTopX, backTopY, headZ + 3.9, backMidX, backMidY, hipZ + 5.2, 2.4, 2.15, hairR, hairG, hairB, cx, cy, 12);
+    pBone(backMidX, backMidY, hipZ + 5.2, backLowX, backLowY, hipZ + 0.8 + fl * 0.25, 2.1, 1.65, hairR, hairG, hairB, cx, cy, 11);
+
 // Открытые плечи + приспущенные объёмные красные рукава-доспехи + чёрные длинные перчатки с красными манжетами
 const sLx = x + c * 0.65 - s * 3.2,
 sLy = y + s * 0.65 + c * 3.2;
@@ -171,11 +167,9 @@ const eLx = sLx - c * 0.4 - s * 1.15,
 eLy = sLy - s * 0.4 + c * 1.15;
 const hndLx = eLx + c * 2.5 - s * 0.35,
 hndLy = eLy + s * 2.5 + c * 0.35;
-// Открытое плечо (светлая кожа) + объёмный красный самурайский налокотник/рукав ниже плеча
 pBone(sLx, sLy, shZ - 0.3, (sLx + eLx) * 0.5, (sLy + eLy) * 0.5, shZ - 2.4, 1.1, 1.0, skR, skG, skB, cx, cy, 11);
 pBone((sLx + eLx) * 0.5, (sLy + eLy) * 0.5, shZ - 2.2, eLx, eLy, shZ - 4.8, 1.75, 1.65, redR, redG, redB, cx, cy, 13);
 pCell(eLx, eLy, shZ - 3.6, 1.7, 1.65, redHiR, redHiG, redHiB, cx, cy, 13);
-// Чёрная перчатка и красный наруч на предплечье
 pBone(eLx, eLy, shZ - 4.8, hndLx, hndLy, shZ - 6.8, 0.95, 0.8, blkR, blkG, blkB, cx, cy, 12);
 pBone((eLx + hndLx) * 0.5, (eLy + hndLy) * 0.5, shZ - 5.6, hndLx, hndLy, shZ - 6.8, 1.05, 0.9, redR, redG, redB, cx, cy, 13);
 // Правая бросковая рука в том же стиле

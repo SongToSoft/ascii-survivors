@@ -67,9 +67,7 @@ export function createDrawMage(rasterizer, pl) {
 
     pBone(hLx, hLy, hipZ, kLx, kLy, kLz, 2.35, 2.1, whtR, whtG, whtB, cx, cy, 12);
     pBone(kLx, kLy, kLz, kneeLowLx, kneeLowLy, kneeLowLz, 2.05, 1.55, whtShR, whtShG, whtShB, cx, cy, 12);
-    // Белые обмотки (бинты) на голени
     pBone(kneeLowLx, kneeLowLy, kneeLowLz, bootTopLx, bootTopLy, bootTopLz, 1.15, 1.05, wrpR, wrpG, wrpB, cx, cy, 11);
-    // Серо-голубой ботинок с высоким отворотом
     pBone(bootTopLx, bootTopLy, bootTopLz, fLx, fLy, fLz, 1.35, 1.2, botR, botG, botB, cx, cy, 12);
     pBone(fLx, fLy, 1.1 + lL * 0.55 + sub, fLx + c * 3.1, fLy + s * 3.1, 0.8 + lL * 0.55 + sub, 1.25, 0.9, botR, botG, botB, cx, cy, 12);
 
@@ -107,29 +105,36 @@ export function createDrawMage(rasterizer, pl) {
     pBone(x + c * 0.4, y + s * 0.4, shZ - 0.5, x + c * 0.6, y + s * 0.6, shZ + 1.6, 2.95, 2.55, whtR, whtG, whtB, cx, cy, 13);
     pBone(x + c * 0.45, y + s * 0.45, shZ + 0.4, x + c * 0.55, y + s * 0.55, shZ + 1.0, 3.0, 2.85, whtShR, whtShG, whtShB, cx, cy, 12);
 
-    // Голова и бирюзовые глаза (без бороды)
+    // Голова и бирюзовые глаза (верх черепа ниже линии волос, чтобы при движении не было проплешин)
     const headZ = shZ + 1.7;
     const hx = x + c * 0.75,
       hy = y + s * 0.75;
-    pBone(hx, hy, headZ, hx, hy, headZ + 4.2, 1.95, 1.85, skR, skG, skB, cx, cy, 13);
-    pCell(hx + c * 1.85 - s * 0.72, hy + s * 1.85 + c * 0.72, headZ + 2.4, 0.52, 0.52, 54, 178, 148, cx, cy, 14);
-    pCell(hx + c * 1.85 + s * 0.72, hy + s * 1.85 - c * 0.72, headZ + 2.4, 0.52, 0.52, 54, 178, 148, cx, cy, 14);
+    pBone(hx, hy, headZ, hx, hy, headZ + 3.2, 1.88, 1.75, skR, skG, skB, cx, cy, 13);
+    pCell(hx + c * 1.82 - s * 0.72, hy + s * 1.82 + c * 0.72, headZ + 2.35, 0.52, 0.52, 54, 178, 148, cx, cy, 14);
+    pCell(hx + c * 1.82 + s * 0.72, hy + s * 1.82 - c * 0.72, headZ + 2.35, 0.52, 0.52, 54, 178, 148, cx, cy, 14);
 
-    // Растрёпанные мятно-бирюзовые волосы с двумя перевязанными рожками-пучками на макушке
-    pBone(hx - c * 0.25, hy - s * 0.25, headZ + 3.2, hx - c * 0.2, hy - s * 0.2, headZ + 4.9, 2.25, 1.95, hairR, hairG, hairB, cx, cy, 13);
-    pBone(hx - s * 1.4, hy + c * 1.4, headZ + 3.6, hx - s * 3.5 - c * 0.6, hy + c * 3.5 - s * 0.6, headZ + 4.4, 1.2, 0.3, hairHiR, hairHiG, hairHiB, cx, cy, 13);
-    pBone(hx + s * 1.4, hy - c * 1.4, headZ + 3.6, hx + s * 3.5 - c * 0.6, hy - c * 3.5 - s * 0.6, headZ + 4.4, 1.2, 0.3, hairHiR, hairHiG, hairHiB, cx, cy, 13);
-    pBone(hx - s * 1.3, hy + c * 1.3, headZ + 2.8, hx - s * 3.2 - c * 0.9, hy + c * 3.2 - s * 0.9, headZ + 2.1, 1.1, 0.3, hairR, hairG, hairB, cx, cy, 12);
-    pBone(hx + s * 1.3, hy - c * 1.3, headZ + 2.8, hx + s * 3.2 - c * 0.9, hy - c * 3.2 - s * 0.9, headZ + 2.1, 1.1, 0.3, hairR, hairG, hairB, cx, cy, 12);
-    pBone(hx - c * 1.2, hy - s * 1.2, headZ + 3.4, hx - c * 3.0, hy - s * 3.0, headZ + 2.6, 1.65, 0.55, hairR, hairG, hairB, cx, cy, 11);
-    pBone(hx + c * 0.8 - s * 0.6, hy + s * 0.8 + c * 0.6, headZ + 4.2, hx + c * 1.9 - s * 0.8, hy + s * 1.9 + c * 0.8, headZ + 2.8, 0.75, 0.25, hairHiR, hairHiG, hairHiB, cx, cy, 13);
-    pBone(hx + c * 0.8 + s * 0.6, hy + s * 0.8 - c * 0.6, headZ + 4.2, hx + c * 1.9 + s * 0.8, hy + s * 1.9 - c * 0.8, headZ + 2.8, 0.75, 0.25, hairHiR, hairHiG, hairHiB, cx, cy, 13);
+    // Густая монолитная шапка мятно-бирюзовых волос без проплешин + два перевязанных рожка-пучка на макушке
+    pBone(hx - c * 0.35, hy - s * 0.35, headZ + 2.6, hx - c * 0.25, hy - s * 0.25, headZ + 5.1, 2.48, 2.08, hairR, hairG, hairB, cx, cy, 13);
+    // Плотный затылочный слой волос до шеи, полностью закрывающий заднюю часть головы
+    pBone(hx - c * 1.15, hy - s * 1.15, headZ + 3.9, hx - c * 1.65, hy - s * 1.65, headZ + 0.6, 2.3, 1.95, hairR, hairG, hairB, cx, cy, 12);
+
+    // Острые растрёпанные пряди по бокам и сзади головы
+    pBone(hx - s * 1.4, hy + c * 1.4, headZ + 3.6, hx - s * 3.5 - c * 0.6, hy + c * 3.5 - s * 0.6, headZ + 4.4, 1.25, 0.35, hairHiR, hairHiG, hairHiB, cx, cy, 13);
+    pBone(hx + s * 1.4, hy - c * 1.4, headZ + 3.6, hx + s * 3.5 - c * 0.6, hy - c * 3.5 - s * 0.6, headZ + 4.4, 1.25, 0.35, hairHiR, hairHiG, hairHiB, cx, cy, 13);
+    pBone(hx - s * 1.35, hy + c * 1.35, headZ + 2.8, hx - s * 3.2 - c * 0.9, hy + c * 3.2 - s * 0.9, headZ + 1.9, 1.15, 0.35, hairR, hairG, hairB, cx, cy, 12);
+    pBone(hx + s * 1.35, hy - c * 1.35, headZ + 2.8, hx + s * 3.2 - c * 0.9, hy - c * 3.2 - s * 0.9, headZ + 1.9, 1.15, 0.35, hairR, hairG, hairB, cx, cy, 12);
+    pBone(hx - c * 1.3, hy - s * 1.3, headZ + 3.5, hx - c * 3.1, hy - s * 3.1, headZ + 2.4, 1.75, 0.65, hairR, hairG, hairB, cx, cy, 11);
+
+    // Пышная рваная чёлка на лбу (перекрывает линию роста волос спереди)
+    pBone(hx + c * 1.35 - s * 1.25, hy + s * 1.35 + c * 1.25, headZ + 3.35, hx + c * 1.35 + s * 1.25, hy + s * 1.35 - c * 1.25, headZ + 3.35, 0.95, 0.95, hairR, hairG, hairB, cx, cy, 13);
+    pBone(hx + c * 0.8 - s * 0.6, hy + s * 0.8 + c * 0.6, headZ + 4.2, hx + c * 1.95 - s * 0.8, hy + s * 1.95 + c * 0.8, headZ + 2.8, 0.8, 0.25, hairHiR, hairHiG, hairHiB, cx, cy, 13);
+    pBone(hx + c * 0.8 + s * 0.6, hy + s * 0.8 - c * 0.6, headZ + 4.2, hx + c * 1.95 + s * 0.8, hy + s * 1.95 - c * 0.8, headZ + 2.8, 0.8, 0.25, hairHiR, hairHiG, hairHiB, cx, cy, 13);
 
     // Два перевязанных бирюзовых рожка-пучка на макушке
-    pBone(hx - s * 1.0, hy + c * 1.0, headZ + 4.6, hx - s * 2.1 - c * 0.3, hy + c * 2.1 - s * 0.3, headZ + 7.4, 0.85, 0.55, hairHiR, hairHiG, hairHiB, cx, cy, 14);
-    pCell(hx - s * 1.5 - c * 0.15, hy + c * 1.5 - s * 0.15, headZ + 5.9, 0.82, 0.82, 72, 168, 134, cx, cy, 14);
-    pBone(hx + s * 1.0, hy - c * 1.0, headZ + 4.6, hx + s * 2.1 - c * 0.3, hy - c * 2.1 - s * 0.3, headZ + 7.4, 0.85, 0.55, hairHiR, hairHiG, hairHiB, cx, cy, 14);
-    pCell(hx + s * 1.5 - c * 0.15, hy - c * 1.5 - s * 0.15, headZ + 5.9, 0.82, 0.82, 72, 168, 134, cx, cy, 14);
+    pBone(hx - s * 1.0, hy + c * 1.0, headZ + 4.6, hx - s * 2.1 - c * 0.3, hy + c * 2.1 - s * 0.3, headZ + 7.4, 0.9, 0.55, hairHiR, hairHiG, hairHiB, cx, cy, 14);
+    pCell(hx - s * 1.5 - c * 0.15, hy + c * 1.5 - s * 0.15, headZ + 5.9, 0.85, 0.85, 72, 168, 134, cx, cy, 14);
+    pBone(hx + s * 1.0, hy - c * 1.0, headZ + 4.6, hx + s * 2.1 - c * 0.3, hy - c * 2.1 - s * 0.3, headZ + 7.4, 0.9, 0.55, hairHiR, hairHiG, hairHiB, cx, cy, 14);
+    pCell(hx + s * 1.5 - c * 0.15, hy - c * 1.5 - s * 0.15, headZ + 5.9, 0.85, 0.85, 72, 168, 134, cx, cy, 14);
 
     // Руки в широких белых рукавах до локтя, забинтованные предплечья и красный боевой шест с золотыми наконечниками
     const cast = pl.castAnim || 0;
@@ -165,10 +170,10 @@ export function createDrawMage(rasterizer, pl) {
       stTopZ = shZ + 8.8 + lift * 0.9;
     pBone(stBotX, stBotY, stBotZ, stTopX, stTopY, stTopZ, 0.9, 0.9, stfR, stfG, stfB, cx, cy, 12);
 
-    pBone(stBotX, stBotY, stBotZ, stBotX - c * 1.1 - s * 0.1, stBotY - s * 1.1 + c * 0.1, stBotZ + 2.4, 1.0, 1.0, capR, capG, capB, cx, cy, 13);
-    pCell(stBotX, stBotY, stBotZ - 0.3, 1.15, 1.15, gldR, gldG, gldB, cx, cy, 14);
-    pBone(stTopX, stTopY, stTopZ, stTopX + c * 1.1 + s * 0.1, stTopY + s * 1.1 - c * 0.1, stTopZ - 2.4, 1.0, 1.0, capR, capG, capB, cx, cy, 13);
-    pCell(stTopX, stTopY, stTopZ + 0.3, 1.15, 1.15, gldR, gldG, gldB, cx, cy, 14);
-  }
-  return drawMage;
+pBone(stBotX, stBotY, stBotZ, stBotX - c * 1.1 - s * 0.1, stBotY - s * 1.1 + c * 0.1, stBotZ + 2.4, 1.0, 1.0, capR, capG, capB, cx, cy, 13);
+pCell(stBotX, stBotY, stBotZ - 0.3, 1.15, 1.15, gldR, gldG, gldB, cx, cy, 14);
+pBone(stTopX, stTopY, stTopZ, stTopX + c * 1.1 + s * 0.1, stTopY + s * 1.1 - c * 0.1, stTopZ - 2.4, 1.0, 1.0, capR, capG, capB, cx, cy, 13);
+pCell(stTopX, stTopY, stTopZ + 0.3, 1.15, 1.15, gldR, gldG, gldB, cx, cy, 14);
+}
+return drawMage;
 }

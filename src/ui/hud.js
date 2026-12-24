@@ -1,20 +1,20 @@
 const HERO_CARDS_HTML = `
   <div class="hero-cards">
     <button type="button" class="hero-card selected" data-hero="knight">
-      <div class="hero-card-name">Рыцарь</div>
-      <div class="hero-card-desc">Двуручный меч с широкой дугой. С уровнем бьёт быстрее и шире.</div>
+      <div class="hero-card-name">Жабий рыцарь</div>
+      <div class="hero-card-desc">Больше здоровья (140 HP) и 25% шанс полностью заблокировать урон. Бьёт широкой дугой меча.</div>
     </button>
     <button type="button" class="hero-card" data-hero="ninja">
-      <div class="hero-card-name">Эльф-ниндзя</div>
-      <div class="hero-card-desc">Высокая скорость и розовые сюрикены. С уровнем кидает больше клинков.</div>
+      <div class="hero-card-name">Ниндзя-вампир</div>
+      <div class="hero-card-desc">Вампир: восстанавливает +1 HP за каждого убитого врага. Высокая скорость и сюрикены.</div>
     </button>
     <button type="button" class="hero-card" data-hero="mage">
       <div class="hero-card-name">Маг</div>
-      <div class="hero-card-desc">Призывает пылающие стены огня. С уровнем стены растут в размерах.</div>
+      <div class="hero-card-desc">Призывает стены огня с 1% шансом создать пылающее огненное кольцо вокруг себя.</div>
     </button>
     <button type="button" class="hero-card" data-hero="barbarian">
       <div class="hero-card-name">Демон-Варвар</div>
-      <div class="hero-card-desc">Повышенное здоровье и круговой вихрь секирой. С уровнем вихрь быстрее и шире.</div>
+      <div class="hero-card-desc">Раз в минуту на 10 сек. вспыхивает красным пламенем и становится неуязвимой.</div>
     </button>
   </div>
 `;
@@ -49,6 +49,7 @@ export function createHud(doc = document) {
   let currentUpgrades = [];
   let onPickUpgrade = null;
 
+  // HP-бар над головой персонажа
   const hpBar = doc.createElement('div');
   hpBar.id = 'player-hp-bar';
   hpBar.style.display = 'none';
@@ -56,6 +57,17 @@ export function createHud(doc = document) {
   hpFill.id = 'player-hp-fill';
   hpBar.appendChild(hpFill);
   doc.body.appendChild(hpBar);
+
+  // Полоса здоровья босса вверху экрана
+  const bossHud = doc.createElement('div');
+  bossHud.id = 'boss-hud';
+  bossHud.innerHTML = `
+    <div id="boss-name">ВЛАДЫКА МИНОТАВРОВ</div>
+    <div id="boss-bar-bg"><div id="boss-bar-fill"></div></div>
+  `;
+  doc.body.appendChild(bossHud);
+  const bossNameEl = byId('boss-name');
+  const bossFillEl = byId('boss-bar-fill');
 
   // Стартовое окно выбора персонажа
   const startModal = doc.createElement('div');
@@ -85,6 +97,20 @@ export function createHud(doc = document) {
   doc.body.appendChild(levelUpModal);
   const levelUpTitle = byId('levelup-title');
   const upgradeCardsBox = byId('upgrade-cards');
+
+  // Модальное окно паузы
+  const pauseModal = doc.createElement('div');
+  pauseModal.id = 'pause-modal';
+  pauseModal.className = 'modal-overlay';
+  pauseModal.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-title">ПАУЗА</div>
+      <div class="modal-stats">Нажмите <b>Пробел</b> или кнопку ниже, чтобы продолжить.</div>
+      <button type="button" class="modal-btn" id="resume-btn">Продолжить</button>
+    </div>
+  `;
+  doc.body.appendChild(pauseModal);
+  const resumeBtn = byId('resume-btn');
 
   // Модальное окно смерти с повторным выбором персонажа
   const deathModal = doc.createElement('div');
@@ -122,7 +148,7 @@ export function createHud(doc = document) {
     setFps(value) {
       set(fps, value);
     },
-    update(player, surface, inWater = false) {
+    update(player, surface, inWater = false, enemies = []) {
       set(hp, Math.ceil(player.hp));
       set(lvl, player.lvl);
       set(xp, `${player.xp}/${player.nxp}`);
@@ -140,6 +166,15 @@ export function createHud(doc = document) {
         hpBar.style.left = `${Math.round(surface.canvas.width * 0.5)}px`;
         hpBar.style.top = `${Math.round(surface.canvas.height * 0.5 - headZ)}px`;
         hpBar.style.width = `${Math.round(Math.max(44, 18 * zoom))}px`;
+      }
+
+      const boss = enemies.find(e => e.isBoss);
+      if (boss && boss.hp > 0) {
+        bossHud.style.display = 'block';
+        bossNameEl.textContent = `${boss.name} (${Math.ceil(boss.hp)} / ${boss.maxHp})`;
+        bossFillEl.style.width = `${Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100)).toFixed(1)}%`;
+      } else {
+        bossHud.style.display = 'none';
       }
     },
     setCell(value) {
@@ -208,6 +243,34 @@ export function createHud(doc = document) {
         doc.removeEventListener('keydown', onKey);
       };
     },
+    showPause() {
+      pauseModal.classList.add('open');
+      resumeBtn.focus();
+    },
+    hidePause() {
+      pauseModal.classList.remove('open');
+    },
+    bindPause(onToggle) {
+      const trigger = () => onToggle();
+      const onKey = e => {
+        if (e.code !== 'Space' || e.repeat) return;
+        if (
+          startModal.classList.contains('open') ||
+          levelUpModal.classList.contains('open') ||
+          deathModal.classList.contains('open')
+        ) {
+          return;
+        }
+        e.preventDefault();
+        onToggle();
+      };
+      resumeBtn.addEventListener('click', trigger);
+      doc.addEventListener('keydown', onKey);
+      return () => {
+        resumeBtn.removeEventListener('click', trigger);
+        doc.removeEventListener('keydown', onKey);
+      };
+    },
     bindStart(onStart) {
       const trigger = () => {
         startModal.classList.remove('open');
@@ -217,51 +280,53 @@ export function createHud(doc = document) {
       const onKey = e => {
         if (startModal.classList.contains('open') && (e.code === 'Enter' || e.code === 'Space')) {
           e.preventDefault();
-          trigger();
-        }
-      };
-      startBtn.addEventListener('click', trigger);
-      doc.addEventListener('keydown', onKey);
-      return () => {
-        startBtn.removeEventListener('click', trigger);
-        doc.removeEventListener('keydown', onKey);
-      };
-    },
-    showDeath(player) {
-      hpBar.style.display = 'none';
-      levelUpModal.classList.remove('open');
-      syncCards(player.hero);
-      deathStats.innerHTML = `Достигнутый уровень: <span class="a">${player.lvl}</span><br>Побеждено врагов: <span class="h">${player.kl}</span>`;
-      deathModal.classList.add('open');
-      restartBtn.focus();
-    },
-    hideDeath() {
-      hpBar.style.display = 'block';
-      deathModal.classList.remove('open');
-    },
-    bindRestart(onRestart) {
-      const trigger = () => onRestart(selectedHero);
-      const onKey = e => {
-        if (deathModal.classList.contains('open') && (e.code === 'Enter' || e.code === 'Space')) {
-          e.preventDefault();
-          trigger();
-        }
-      };
-      restartBtn.addEventListener('click', trigger);
-      doc.addEventListener('keydown', onKey);
-      return () => {
-        restartBtn.removeEventListener('click', trigger);
-        doc.removeEventListener('keydown', onKey);
-      };
-    },
-    showError(error) {
-      let el = doc.getElementById('error');
-      if (!el) {
-        el = doc.createElement('div');
-        el.id = 'error';
-        doc.body.appendChild(el);
-      }
-      el.textContent = `Не удалось запустить игру: ${error.message}`;
-    }
-  };
+trigger();
+}
+};
+startBtn.addEventListener('click', trigger);
+doc.addEventListener('keydown', onKey);
+return () => {
+startBtn.removeEventListener('click', trigger);
+doc.removeEventListener('keydown', onKey);
+};
+},
+showDeath(player) {
+hpBar.style.display = 'none';
+bossHud.style.display = 'none';
+pauseModal.classList.remove('open');
+levelUpModal.classList.remove('open');
+syncCards(player.hero);
+deathStats.innerHTML = `Достигнутый уровень: <span class="a">${player.lvl}</span><br>Побеждено врагов: <span class="h">${player.kl}</span>`;
+deathModal.classList.add('open');
+restartBtn.focus();
+},
+hideDeath() {
+hpBar.style.display = 'block';
+deathModal.classList.remove('open');
+},
+bindRestart(onRestart) {
+const trigger = () => onRestart(selectedHero);
+const onKey = e => {
+if (deathModal.classList.contains('open') && (e.code === 'Enter' || e.code === 'Space')) {
+e.preventDefault();
+trigger();
+}
+};
+restartBtn.addEventListener('click', trigger);
+doc.addEventListener('keydown', onKey);
+return () => {
+restartBtn.removeEventListener('click', trigger);
+doc.removeEventListener('keydown', onKey);
+};
+},
+showError(error) {
+let el = doc.getElementById('error');
+if (!el) {
+el = doc.createElement('div');
+el.id = 'error';
+doc.body.appendChild(el);
+}
+el.textContent = `Не удалось запустить игру: ${error.message}`;
+}
+};
 }

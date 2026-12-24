@@ -5,15 +5,15 @@ const createPlayer = (hero = 'knight') => ({
   vx: 0,
   vy: 0,
   spd: hero === 'ninja' ? 124 : (hero === 'mage' ? 102 : (hero === 'barbarian' ? 114 : 108)),
-  hp: hero === 'barbarian' ? 125 : 100,
-  maxHp: hero === 'barbarian' ? 125 : 100,
+  hp: hero === 'knight' ? 140 : (hero === 'barbarian' ? 125 : 100),
+  maxHp: hero === 'knight' ? 140 : (hero === 'barbarian' ? 125 : 100),
   lvl: 1,
   xp: 0,
   nxp: 10,
   kl: 0,
   wp: 0,
   sw: 0,
-  fc: 0.7854, // Поворот лицом на выход из портала (к точке 0, 0)
+  fc: 0,
   rng: 48,
   inv: 0,
   ripT: 0,
@@ -21,7 +21,10 @@ const createPlayer = (hero = 'knight') => ({
   throwAnim: 0,
   castT: 0,
   castAnim: 0,
-  portalSpawnT: 0,
+  // Таймеры уникальных способностей героев
+  rageCycleT: 0,
+  rageActiveT: hero === 'barbarian' ? 10.0 : 0,
+  // Универсальные защитные и атакующие перки
   regen: 0,
   dmgBlock: 0,
   boomerangLvl: 0,
@@ -32,6 +35,7 @@ const createPlayer = (hero = 'knight') => ({
   fireballT: 0
 });
 
+/** Единственное место создания изменяемого состояния игровой сессии. */
 export function createGameState() {
   return {
     player: createPlayer('knight'),
@@ -44,17 +48,16 @@ export function createGameState() {
     boomerangs: [],
     spawnTimer: 0,
     pendingLevelUps: 0,
+    nextBossLvl: 5,
+    stageCleared: false,
     lastTrailX: 99999,
     lastTrailY: 99999
   };
 }
 
+/** Сбрасывает прогресс и возвращает героя в стартовую точку (0, 0). */
 export function resetProgress(state, hero = state.player.hero) {
   const fresh = createPlayer(hero);
-  fresh.x = -26;
-  fresh.y = -26;
-  fresh.inv = 1.0;
-  fresh.portalSpawnT = 0.72;
   Object.assign(state.player, fresh);
   state.enemies.length = 0;
   state.gems.length = 0;
@@ -65,6 +68,7 @@ export function resetProgress(state, hero = state.player.hero) {
   state.boomerangs.length = 0;
   state.spawnTimer = 0;
   state.pendingLevelUps = 0;
+  state.nextBossLvl = 5;
   state.lastTrailX = 99999;
   state.lastTrailY = 99999;
 }

@@ -6,9 +6,11 @@ export function createDrawBarbarian(rasterizer, pl) {
 
   function drawBarbarian(cx, cy, w, tm, wat) {
     const flash = pl.inv > 0 && Math.floor(pl.inv * 24) % 2 === 1;
-    const tintR = r => (flash ? 255 : r);
-    const tintG = g => (flash ? Math.min(255, g * 0.4 + 165) : g);
-    const tintB = b => (flash ? Math.min(255, b * 0.4 + 165) : b);
+    const rage = (pl.rageActiveT || 0) > 0;
+    const ragePulse = rage ? 0.5 + 0.5 * Math.sin(tm * 18) : 0;
+    const tintR = r => (flash ? Math.min(255, r * 0.45 + 195) : (rage ? Math.min(255, r * 0.72 + 105 + ragePulse * 35) : r));
+    const tintG = g => (flash ? g * 0.25 : (rage ? g * 0.42 : g));
+    const tintB = b => (flash ? b * 0.25 : (rage ? b * 0.35 : b));
 
     const pCell = (wx, wy, wz, rx, ry, r, g, b, cx0, cy0, ci, sh = false) =>
       rawCell(wx, wy, wz, rx, ry, tintR(r), tintG(g), tintB(b), cx0, cy0, ci, sh);

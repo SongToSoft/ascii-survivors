@@ -32,6 +32,15 @@ import {
   createDrawSkeleton
 } from './models/skeleton.js';
 import {
+  createDrawOgre
+} from './models/ogre.js';
+import {
+  createDrawDemoness
+} from './models/demoness.js';
+import {
+  createDrawMinotaur
+} from './models/minotaur.js';
+import {
   createDrawTree
 } from './models/tree.js';
 import {
@@ -77,6 +86,9 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
     drawZombie = createDrawZombie(rasterizer, pl),
     drawBat = createDrawBat(rasterizer, pl),
     drawSkeleton = createDrawSkeleton(rasterizer, pl),
+    drawOgre = createDrawOgre(rasterizer, pl),
+    drawDemoness = createDrawDemoness(rasterizer, pl),
+    drawMinotaur = createDrawMinotaur(rasterizer, pl),
     drawPortal = createDrawPortal(rasterizer);
   const drawTree = createDrawTree(rasterizer),
     drawBoulder = createDrawBoulder(rasterizer);
@@ -244,6 +256,17 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
         const eWat = terrain(e.x, e.y) < -.22;
         if (!eWat) pShadow(e.x, e.y, 8.2, 0.46, px, py);
         drawSkeleton(e, px, py, eWat);
+      } else if (e.type === 'ogre') {
+        const eWat = terrain(e.x, e.y) < -.22;
+        if (!eWat) pShadow(e.x, e.y, 11.2, 0.52, px, py);
+        drawOgre(e, px, py, eWat);
+      } else if (e.type === 'demoness') {
+        pShadow(e.x, e.y, 9.6, 0.40, px, py);
+        drawDemoness(e, px, py);
+      } else if (e.type === 'minotaur') {
+        const eWat = terrain(e.x, e.y) < -.22;
+        if (!eWat) pShadow(e.x, e.y, 26.0, 0.58, px, py);
+        drawMinotaur(e, px, py, eWat);
       } else {
         pShadow(e.x, e.y, 6.2, 0.32, px, py);
         drawBat(e, px, py);
