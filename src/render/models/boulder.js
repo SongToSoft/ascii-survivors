@@ -1,10 +1,21 @@
 export function createDrawBoulder(rasterizer) {
   const {
+    pShadow,
     pCell,
     pBone
   } = rasterizer;
 
   function drawBoulder(b, cx, cy) {
+    // 1. Сначала рисуем общую мягкую тень на земле строго под всем скоплением валунов
+    let maxSpan = 6 * (b.sc || 1);
+    for (let i = 0; i < b.lumps.length; i++) {
+      const l = b.lumps[i];
+      const reach = Math.hypot(l.dx, l.dy) + Math.max(l.rx, l.ry);
+      if (reach > maxSpan) maxSpan = reach;
+    }
+    pShadow(b.x, b.y, maxSpan * 1.08, 0.42, cx, cy);
+
+    // 2. Затем рисуем округлые массивные валуны поверх тени (без параметра sh = true, чтобы тень не перекрывала соседние камни)
     for (let i = 0; i < b.lumps.length; i++) {
       const l = b.lumps[i],
         lx = b.x + l.dx,
@@ -13,46 +24,48 @@ export function createDrawBoulder(rasterizer) {
       const dirX = Math.cos(ang),
         dirY = Math.sin(ang);
 
-      // Тёмная каменистая крошка / уступ у основания
+      // Тёмное основание валуна у самой земли
       pCell(
-        lx - dirX * l.rx * 0.28,
-        ly - dirY * l.ry * 0.28,
-        0.7,
-        l.rx * 1.08,
-        l.ry * 1.04,
-        l.r * 0.58,
-        l.g * 0.58,
-        l.b * 0.62,
-        cx, cy, 9, true
+        lx, ly, 0.9,
+        l.rx * 1.05, l.ry * 1.02,
+        l.r * 0.62, l.g * 0.64, l.b * 0.68,
+        cx, cy, 9, false
       );
 
-      // Основной скошенный скальный массив
-      const topX = lx + dirX * l.rx * 0.34,
-        topY = ly + dirY * l.ry * 0.34;
+      // Основное округлое тело валуна (плавный переход от широкого низа к округлой вершине вместо острого конуса)
+      const topX = lx + dirX * l.rx * 0.14,
+        topY = ly + dirY * l.ry * 0.14;
       pBone(
-        lx, ly, 1.0,
-        topX, topY, l.h,
-        l.rx * 0.96, l.rx * 0.28,
+        lx, ly, 1.2,
+        topX, topY, l.h * 0.85,
+        l.rx * 1.02, l.rx * 0.68,
         l.r, l.g, l.b,
         cx, cy, 11, false
       );
 
-      // Боковое скальное ребро / выступ (создаёт сложную ломаную грань)
-      const sideX = lx - dirY * l.rx * 0.42,
-        sideY = ly + dirX * l.ry * 0.42;
-      pBone(
-        sideX, sideY, 0.9,
-        sideX + dirX * l.rx * 0.18, sideY + dirY * l.ry * 0.18, l.h * 0.62,
-        l.rx * 0.56, l.rx * 0.18,
-        l.r * 0.78, l.g * 0.8, l.b * 0.84,
-        cx, cy, 10, false
+      // Округлый купол-верхушка валуна
+      pCell(
+        topX, topY, l.h * 0.85,
+        l.rx * 0.72, l.ry * 0.68,
+        Math.min(255, l.r * 1.12), Math.min(255, l.g * 1.12), Math.min(255, l.b * 1.14),
+        cx, cy, 12, false
       );
 
-      // Светлый острый гребень или пятно мха на вершине
+      // Мягкий блик или шапка лесного мха сверху
       if (l.moss) {
-        pCell(topX, topY, l.h * 0.88, l.rx * 0.44, l.ry * 0.42, 62, 124, 54, cx, cy, 8, false);
+        pCell(
+          topX - dirX * 0.4, topY - dirY * 0.4, l.h * 0.95,
+          l.rx * 0.56, l.ry * 0.52,
+          64, 128, 56,
+          cx, cy, 8, false
+        );
       } else {
-        pCell(topX + dirX * 0.8, topY + dirY * 0.8, l.h * 0.92, l.rx * 0.32, l.ry * 0.3, Math.min(255, l.r * 1.24), Math.min(255, l.g * 1.24), Math.min(255, l.b * 1.26), cx, cy, 13, false);
+        pCell(
+          topX - 0.5, topY - 0.5, l.h * 0.96,
+          l.rx * 0.42, l.ry * 0.38,
+          Math.min(255, l.r * 1.25), Math.min(255, l.g * 1.25), Math.min(255, l.b * 1.28),
+          cx, cy, 13, false
+        );
       }
     }
   }

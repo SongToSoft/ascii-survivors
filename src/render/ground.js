@@ -27,7 +27,7 @@ function waterNoise(x, y) {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 
-export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrails) {
+export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrails, stage = 1) {
   const {
     cPx,
     zoom,
@@ -104,9 +104,12 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
     trAlpha[ti] = 1 - tr.t / tr.m;
   }
 
-  // При сверхвысоком числе ячеек (мелкая сетка + зум) считаем плавный рельеф и свет факелов через 1 ячейку с линейной интерполяцией
+  const ultraDense = gW * gH > 180000;
   const fastSample = gW * gH > 58000;
+  const stepMask = ultraDense ? 3 : 1;
   const amb = CFG.AMB;
+  const isDesert = stage === 2;
+  const waterThresh = isDesert ? -0.52 : -0.22;
 
   for (let gy = 0; gy < gH; gy++) {
     let wx = rWx,
@@ -119,7 +122,7 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
 
     for (let gx = 0; gx < gW; gx++) {
       let tv, light;
-      if (!fastSample || (gx & 1) === 0) {
+      if (!fastSample || (gx & stepMask) === 0) {
         tv = terrain(wx, wy);
         light = amb;
         for (let ti = 0; ti < vLen; ti++) {
@@ -138,8 +141,8 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
       }
 
       let r, g, b, ci;
-      if (tv < -.22) {
-        const df = Math.min(1, (-.22 - tv) * 3.2);
+      if (tv < waterThresh) {
+        const df = Math.min(1, (waterThresh - tv) * (isDesert ? 4.8 : 3.2));
         const n1 = waterNoise(wx * 0.085 + nt1x, wy * 0.085 + nt1y);
         const n2 = fastSample ? n1 : waterNoise(wx * 0.19 + nt2x, wy * 0.19 + nt2y);
         const shimmer = (n1 * 0.65 + n2 * 0.35) * 2.0 - 1.0;
@@ -163,10 +166,54 @@ export function drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrail
             }
           }
         }
-        r = (38 - df * 12 + shimmer * 9 + crest * 24 + rg * 145) * light;
-        g = (104 - df * 26 + shimmer * 15 + crest * 36 + rg * 175) * light;
-        b = (166 - df * 24 + shimmer * 19 + crest * 44 + rg * 195) * light;
+        if (isDesert) {
+          // Бирюзовая вода редких пустынных оазисов
+          r = (42 - df * 10 + shimmer * 10 + crest * 26 + rg * 145) * light;
+          g = (146 - df * 24 + shimmer * 16 + crest * 38 + rg * 175) * light;
+          b = (162 - df * 20 + shimmer * 18 + crest * 42 + rg * 195) * light;
+        } else {
+          r = (38 - df * 12 + shimmer * 9 + crest * 24 + rg * 145) * light;
+          g = (104 - df * 26 + shimmer * 15 + crest * 36 + rg * 175) * light;
+          b = (166 - df * 24 + shimmer * 19 + crest * 44 + rg * 195) * light;
+        }
         ci = rg > .22 ? (rg > .55 ? 8 : 5) : (crest > 0.42 ? 5 : (shimmer > -0.08 ? 4 : 3));
+      } else if (isDesert && tv < -0.465) {
+        // Узкая зелёная травяная кромка у самой воды оазиса
+        const ww = 0.6 + 0.4 * fastSin(wPh);
+        const oasisBlend = Math.max(0, Math.min(1, 1 - Math.abs((tv + 0.492) / 0.028)));
+        r = (116 - oasisBlend * 48 + ww * 4) * light;
+        g = (132 + oasisBlend * 28 + ww * 7) * light;
+        b = (68 - oasisBlend * 12) * light;
+        ci = 4;
+      } else if (isDesert) {
+        // Золотистые песчаные барханы с рябью от ветра и следами ног
+        const ww = 0.5 + 0.5 * fastSin(wPh * 1.4 + (wx * wind.y - wy * wind.x) * 0.04);
+        const dune = Math.sin((wx * 0.028 + wy * 0.018) + fastSin(wy * 0.015) * 1.6) * 0.5 + 0.5;
+        const bx = ((wx + wind.x * ww * 1.8) * .62) | 0,
+          by = ((wy + wind.y * ww * 1.8) * .62) | 0;
+        let h = (bx * 374761393 + by * 668265263) | 0;
+        h = (h ^ (h >> 13)) * 1274126177;
+        const grain = (((h ^ (h >> 16)) >>> 0) * 2.3283064e-10) * 0.28;
+
+        let trm = 0;
+        for (let ti = 0; ti < tLen; ti++) {
+          const mr = trR[ti];
+          const dx = wx - trX[ti];
+          if (dx > mr || dx < -mr) continue;
+          const dy = wy - trY[ti];
+          if (dy > mr || dy < -mr) continue;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < trR2[ti]) {
+            const f = trAlpha[ti] * (1 - d2 * trInvR2[ti]);
+            if (f > trm) trm = f;
+          }
+        }
+
+        const sandShade = (dune * 0.7 + ww * 0.3 + grain) * (1 - trm * 0.45);
+        r = (176 + sandShade * 54) * light;
+        g = (134 + sandShade * 44) * light;
+        b = (74 + sandShade * 28) * light;
+        ci = ww > 0.72 ? 2 : (grain > 0.16 ? 1 : 0);
       } else if (tv < .06) {
         const gxI = (wx * .48) | 0,
           gyI = (wy * .48) | 0;

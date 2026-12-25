@@ -37,40 +37,63 @@ const createPlayer = (hero = 'knight') => ({
 
 /** Единственное место создания изменяемого состояния игровой сессии. */
 export function createGameState() {
-	return {
-		player: createPlayer('knight'),
-		enemies: [],
-		gems: [],
-		shurikens: [],
-		fireWalls: [],
-		fireballs: [],
-		lightnings: [],
-		boomerangs: [],
-		spawnTimer: 0,
-		pendingLevelUps: 0,
-		nextBossLvl: 5,
-		stageCleared: false,
-		lastTrailX: 99999,
-		lastTrailY: 99999,
-	};
+  return {
+    stage: 1,
+    player: createPlayer('knight'),
+    enemies: [],
+    gems: [],
+    shurikens: [],
+    fireWalls: [],
+    fireballs: [],
+    lightnings: [],
+    boomerangs: [],
+    spawnTimer: 0,
+    pendingLevelUps: 0,
+    nextBossLvl: 5,
+    stageCleared: false,
+    lastTrailX: 99999,
+    lastTrailY: 99999
+  };
 }
 
-/** Сбрасывает прогресс и возвращает героя в стартовую точку (0, 0). */
-export function resetProgress(state, hero = state.player.hero) {
-	const fresh = createPlayer(hero);
-	Object.assign(state.player, fresh);
-	state.enemies.length = 0;
-	state.gems.length = 0;
-	state.shurikens.length = 0;
-	state.fireWalls.length = 0;
-	state.fireballs.length = 0;
-	state.lightnings.length = 0;
-	state.boomerangs.length = 0;
-	state.spawnTimer = 0;
-	state.pendingLevelUps = 0;
-	state.nextBossLvl = 5;
-	state.stageCleared = false;
-	state.lastTrailX = 99999;
-	state.lastTrailY = 99999;
+export function resetProgress(state, hero = state.player.hero, stage = 1) {
+  const fresh = createPlayer(hero);
+  Object.assign(state.player, fresh);
+  state.stage = stage;
+  state.enemies.length = 0;
+  state.gems.length = 0;
+  state.shurikens.length = 0;
+  state.fireWalls.length = 0;
+  state.fireballs.length = 0;
+  state.lightnings.length = 0;
+  state.boomerangs.length = 0;
+  state.spawnTimer = 0;
+  state.pendingLevelUps = 0;
+  state.nextBossLvl = 5;
+  state.stageCleared = false;
+  state.lastTrailX = 99999;
+  state.lastTrailY = 99999;
 }
 
+export function advanceToNextStage(state) {
+  state.stage = (state.stage || 1) + 1;
+  state.player.x = 0;
+  state.player.y = 0;
+  state.player.vx = 0;
+  state.player.vy = 0;
+  state.player.hp = state.player.maxHp;
+  state.player.inv = 1.0;
+  state.enemies.length = 0;
+  state.gems.length = 0;
+  state.shurikens.length = 0;
+  state.fireWalls.length = 0;
+  state.fireballs.length = 0;
+  state.lightnings.length = 0;
+  state.boomerangs.length = 0;
+  state.spawnTimer = 0;
+  state.pendingLevelUps = 0;
+  state.nextBossLvl = state.player.lvl + 5;
+  state.stageCleared = false;
+  state.lastTrailX = 99999;
+  state.lastTrailY = 99999;
+}

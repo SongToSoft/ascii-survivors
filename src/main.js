@@ -6,7 +6,8 @@ import {
 } from './world/generate-world.js';
 import {
   createGameState,
-  resetProgress
+  resetProgress,
+  advanceToNextStage
 } from './game/state.js';
 import {
   updateGame
@@ -48,8 +49,16 @@ export function startGame(doc = document, target = window) {
   let isChoosingUpgrade = false;
   let isPaused = false;
   let isVictory = false;
-  let config, surface, state;
+  let config, surface, state, world;
   let lastInWater = false;
+
+  const rebuildWorld = stage => {
+    const nextWorld = generateWorld(config, stage);
+    world.props.length = 0;
+    world.props.push(...nextWorld.props);
+    world.torches.length = 0;
+    world.torches.push(...nextWorld.torches);
+  };
 
   const resize = () => {
     surface.resize(target.innerWidth, target.innerHeight);
@@ -82,8 +91,8 @@ export function startGame(doc = document, target = window) {
     surface = createSurface(canvas, config);
     gpu = createWebGLRenderer(canvas);
     state = createGameState();
-    const world = generateWorld(config),
-      effects = createEffects(config);
+    world = generateWorld(config, state.stage);
+    const effects = createEffects(config);
     input = createKeyboard(target);
     const renderScene = createSceneRenderer(surface, config, state, world, effects);
     target.addEventListener('resize', resize);
@@ -140,9 +149,9 @@ export function startGame(doc = document, target = window) {
       isDead = false;
       isChoosingUpgrade = false;
       isPaused = false;
-      state.stageCleared = false;
       hud.hideVictory();
-      resetProgress(state, state.player.hero);
+      advanceToNextStage(state);
+      rebuildWorld(state.stage);
       hud.update(state.player, surface, false, state.enemies);
     });
 
@@ -154,7 +163,8 @@ export function startGame(doc = document, target = window) {
       isVictory = false;
       hud.hidePause();
       hud.hideVictory();
-      resetProgress(state, hero);
+      resetProgress(state, hero, 1);
+      rebuildWorld(1);
       hud.update(state.player, surface, false, state.enemies);
     });
     unbindRestart = hud.bindRestart(hero => {
@@ -165,7 +175,8 @@ export function startGame(doc = document, target = window) {
       isVictory = false;
       hud.hidePause();
       hud.hideVictory();
-      resetProgress(state, hero);
+      resetProgress(state, hero, 1);
+      rebuildWorld(1);
       hud.hideDeath();
       hud.update(state.player, surface, false, state.enemies);
     });
@@ -175,13 +186,13 @@ export function startGame(doc = document, target = window) {
       update(dt, wind) {
         if (!isStarted || isDead || isChoosingUpgrade || isPaused || isVictory) {
           if (!isPaused) {
-            emitAmbient(world, state.player, effects, surface);
+            emitAmbient(world, state.player, effects, surface, state.stage);
             effects.updateParticles(dt, wind);
           }
           return lastInWater;
         }
         lastInWater = updateGame(state, world, input.state, effects, dt, wind);
-        emitAmbient(world, state.player, effects, surface);
+        emitAmbient(world, state.player, effects, surface, state.stage);
         hud.update(state.player, surface, lastInWater, state.enemies);
         if (state.player.hp <= 0) {
           isDead = true;

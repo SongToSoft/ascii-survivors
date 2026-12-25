@@ -2,16 +2,29 @@ import {
   PORTAL_POS
 } from '../render/models/portal.js';
 
-/** Эмиссия листьев вынесена из рисования. Частота намеренно сохранена как в v19: на кадр. */
-export function emitAmbient(world, player, effects, surface) {
+/** Эмиссия атмосферных частиц: листья в лесу (этап 1), песчаная позёмка в пустыне (этап 2) и искры портала. */
+export function emitAmbient(world, player, effects, surface, stage = 1) {
   const {
     canvas,
     zoom
   } = surface;
   const radius = Math.hypot(canvas.width, canvas.height) * .75 / zoom + 140;
-  for (const tree of world.props) {
-    if (tree.t === 'tree' && Math.hypot(tree.x - player.x, tree.y - player.y) <= radius && Math.random() < .015)
-      effects.spawnParts(tree.x, tree.y, 32 * tree.sc, 1, 68, 158, 72, 7);
+
+  if (stage === 2) {
+    // Ветер разносит песчинки по пустыне (частицы сдвигаются вектором wind в updateParticles)
+    const sandCount = 6;
+    for (let i = 0; i < sandCount; i++) {
+      const sx = player.x + (Math.random() - 0.5) * radius * 1.4;
+      const sy = player.y + (Math.random() - 0.5) * radius * 1.4;
+      const sz = 1.5 + Math.random() * 14;
+      effects.spawnParts(sx, sy, sz, 1, 228, 186, 114, 1);
+    }
+  } else {
+    // Падающие листья с деревьев на Уровне 1
+    for (const tree of world.props) {
+      if (tree.t === 'tree' && Math.hypot(tree.x - player.x, tree.y - player.y) <= radius && Math.random() < .015)
+        effects.spawnParts(tree.x, tree.y, 32 * tree.sc, 1, 68, 158, 72, 7);
+    }
   }
 
   // Магические искры, вылетающие из стартового портала

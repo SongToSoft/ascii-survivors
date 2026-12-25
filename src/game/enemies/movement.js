@@ -4,6 +4,7 @@ import {
 import {
   resolveZombiePropCollisions
 } from './collisions.js';
+
 export function updateEnemyMovement(ctx, e, i) {
   const {
     dt,
@@ -11,7 +12,8 @@ export function updateEnemyMovement(ctx, e, i) {
     enemies,
     addTrail,
     addRipple,
-    nearbyProps
+    nearbyProps,
+    state
   } = ctx;
   if (e.hurtT > 0) e.hurtT = Math.max(0, e.hurtT - dt);
   if (e.hitCd > 0) e.hitCd = Math.max(0, e.hitCd - dt);
@@ -22,6 +24,10 @@ export function updateEnemyMovement(ctx, e, i) {
     e.phase += dt * 6.8;
     if (e.atkAnim > 0) e.atkAnim = Math.max(0, e.atkAnim - dt * 3.2);
   }
+
+  const stage = (state?.stage || ctx.stage || 1);
+  const waterThresh = stage === 2 ? -0.52 : -0.22;
+
   const isGround = e.type !== 'bat' && e.type !== 'demoness';
   const ex = pl.x - e.x,
     ey = pl.y - e.y,
@@ -29,7 +35,7 @@ export function updateEnemyMovement(ctx, e, i) {
     nx = ex / d,
     ny = ey / d,
     eTv = terrain(e.x, e.y),
-    eWat = eTv < -.22 && isGround;
+    eWat = eTv < waterThresh && isGround;
   const baseSpd = e.type === 'bat' ? 70 : (e.type === 'skeleton' ? 48 : (e.type === 'ogre' ? 37 : (e.type === 'demoness' ? 46 : (e.type === 'minotaur' ? 42 : 43))));
   const spd = isFrozen ? 0 : baseSpd * (eWat ? .72 : 1);
   const stopDist = e.type === 'bat' ? 15.5 : (e.type === 'skeleton' ? 19.5 : (e.type === 'ogre' ? 23.0 : (e.type === 'demoness' ? 21.0 : (e.type === 'minotaur' ? 38.0 : 18.5))));
@@ -64,17 +70,17 @@ export function updateEnemyMovement(ctx, e, i) {
   if (isGround) {
     resolveZombiePropCollisions(e, nearbyProps);
     if (!isFrozen) {
-      if (eTv > .06) {
-        e.trT -= dt;
-        if (e.trT <= 0) {
-          addTrail(e.x, e.y, e.type === 'minotaur' ? 16 : (e.type === 'ogre' ? 10 : 7));
-          e.trT = .22;
-        }
-      } else if (eWat) {
+      if (eWat) {
         e.ripT -= dt;
         if (e.ripT <= 0) {
           addRipple(e.x, e.y);
           e.ripT = .42;
+        }
+      } else if (stage === 2 || eTv > .06) {
+        e.trT -= dt;
+        if (e.trT <= 0) {
+          addTrail(e.x, e.y, e.type === 'minotaur' ? 16 : (e.type === 'ogre' ? 10 : 7));
+          e.trT = .22;
         }
       }
     }

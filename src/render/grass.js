@@ -99,7 +99,7 @@ export function createGrassRenderer(surface, CFG, rasterizer) {
 						tipZ = (tall - bend * 0.2) * hMul;
 					const p1sx = baseSx + (tipDx - tipDy) * COS30 * sc;
 					const p1sy = baseSy + ((tipDx + tipDy) * 0.5 - tipZ) * sc;
-					const p1d = baseD + (tipDx + tipDy) * 0.5 + tipZ * 0.18;
+					const p1d = baseD + (tipDx + tipDy) * 0.25;
 
 					const dsx = p1sx - p0sx,
 						dsy = p1sy - p0sy,

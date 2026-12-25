@@ -41,15 +41,21 @@ import {
   createDrawMinotaur
 } from './models/minotaur.js';
 import {
+  createDrawPortal,
+  PORTAL_POS
+} from './models/portal.js';
+import {
   createDrawTree
 } from './models/tree.js';
+import {
+  createDrawPalm
+} from './models/palm.js';
 import {
   createDrawBoulder
 } from './models/boulder.js';
 import {
-  createDrawPortal,
-  PORTAL_POS
-} from './models/portal.js';
+  createDrawPillar
+} from './models/pillar.js';
 
 /** CPU-отрисовка сцены. Не изменяет состояние игровой симуляции. */
 export function createSceneRenderer(surface, CFG, state, world, effects) {
@@ -91,7 +97,9 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
     drawMinotaur = createDrawMinotaur(rasterizer, pl),
     drawPortal = createDrawPortal(rasterizer);
   const drawTree = createDrawTree(rasterizer),
-    drawBoulder = createDrawBoulder(rasterizer);
+    drawBoulder = createDrawBoulder(rasterizer),
+    drawPillar = createDrawPillar(rasterizer),
+    drawPalm = createDrawPalm(rasterizer);
 
   const vTorch = [];
   const aRip = [];
@@ -108,6 +116,8 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
     const vRad2 = vRad * vRad;
     const px = pl.x,
       py = pl.y;
+    const stage = state.stage || 1;
+    const waterThresh = stage === 2 ? -0.52 : -0.22;
 
     vTorch.length = 0;
     for (let i = 0; i < torches.length; i++) {
@@ -135,23 +145,38 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
       if (dx * dx + dy * dy <= vRad2) activeTrails.push(tr);
     }
 
-    drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrails);
-    drawTallGrass(px, py, wind, tm, vTorch, activeTrails);
+    drawGround(surface, CFG, pl, wind, tm, vTorch, aRip, activeTrails, stage);
+    if (stage !== 2) {
+      drawTallGrass(px, py, wind, tm, vTorch, activeTrails);
+    }
 
     for (let i = 0; i < props.length; i++) {
       const o = props[i],
         dx = o.x - px,
         dy = o.y - py;
       if (dx * dx + dy * dy > vRad2) continue;
-      if (o.t === 'tree') {
-        drawTree(o, px, py, wind, tm);
-      } else drawBoulder(o, px, py);
+        if (o.t === 'pillar') {
+          drawPillar(o, px, py);
+        } else if (o.t === 'palm') {
+          drawPalm(o, px, py, wind, tm);
+        } else if (o.t === 'tree') {
+          drawTree(o, px, py, wind, tm);
+        } else {
+          drawBoulder(o, px, py);
+        }
     }
     for (let i = 0; i < vTorch.length; i++) {
       const t = vTorch[i];
       pBone(t.x, t.y, 0, t.x, t.y, 16, 1.6, 1.4, 108, 70, 42, px, py, 9, true);
       pBone(t.x, t.y, 16.5, t.x + wind.x * 1.8, t.y + wind.y * 1.8, 21 + Math.sin(tm * 16 + t.x) * .8, 2, .7, 255, 190, 58, px, py, 14);
     }
+
+    const pdx = PORTAL_POS.x - px,
+      pdy = PORTAL_POS.y - py;
+    if (pdx * pdx + pdy * pdy <= vRad2) {
+      drawPortal(px, py, wind, tm);
+    }
+
     for (let i = 0; i < gems.length; i++) {
       const g = gems[i],
         dx = g.x - px,
@@ -160,12 +185,6 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
         const bob = Math.sin(tm * 5 + g.x) * 1.5;
         pBone(g.x, g.y, 3.5 + bob, g.x, g.y, 7.5 + bob, 1.2, 1.2, 85, 240, 255, px, py, 12, true);
       }
-    }
-
-    const pdx = PORTAL_POS.x - px,
-      pdy = PORTAL_POS.y - py;
-    if (pdx * pdx + pdy * pdy <= vRad2) {
-      drawPortal(px, py, wind, tm);
     }
 
     // Отрисовка ледяных бумерангов вокруг героя
@@ -249,22 +268,22 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
         dy = e.y - py;
       if (dx * dx + dy * dy > vRad2) continue;
       if (e.type === 'zombie') {
-        const eWat = terrain(e.x, e.y) < -.22;
+        const eWat = terrain(e.x, e.y) < waterThresh;
         if (!eWat) pShadow(e.x, e.y, 7.6, 0.44, px, py);
         drawZombie(e, px, py, eWat);
       } else if (e.type === 'skeleton') {
-        const eWat = terrain(e.x, e.y) < -.22;
+        const eWat = terrain(e.x, e.y) < waterThresh;
         if (!eWat) pShadow(e.x, e.y, 8.2, 0.46, px, py);
         drawSkeleton(e, px, py, eWat);
       } else if (e.type === 'ogre') {
-        const eWat = terrain(e.x, e.y) < -.22;
+        const eWat = terrain(e.x, e.y) < waterThresh;
         if (!eWat) pShadow(e.x, e.y, 11.2, 0.52, px, py);
         drawOgre(e, px, py, eWat);
       } else if (e.type === 'demoness') {
         pShadow(e.x, e.y, 9.6, 0.40, px, py);
         drawDemoness(e, px, py);
       } else if (e.type === 'minotaur') {
-        const eWat = terrain(e.x, e.y) < -.22;
+        const eWat = terrain(e.x, e.y) < waterThresh;
         if (!eWat) pShadow(e.x, e.y, 26.0, 0.58, px, py);
         drawMinotaur(e, px, py, eWat);
       } else {
@@ -300,12 +319,12 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
       pCell(sh.x, sh.y, 20.8, 1.1, 1.1, 255, 148, 204, px, py, 13);
     }
 
-    for (let i = 0; i < parts.length; i++) {
-      const p = parts[i];
-      if (!p.a) continue;
-      const dx = p.x - px,
-        dy = p.y - py;
-      if (dx * dx + dy * dy <= vRad2) pCell(p.x, p.y, p.z, 1, 1, p.r, p.g, p.b, px, py, p.ch, false);
-    }
-  };
+for (let i = 0; i < parts.length; i++) {
+const p = parts[i];
+if (!p.a) continue;
+const dx = p.x - px,
+dy = p.y - py;
+if (dx * dx + dy * dy <= vRad2) pCell(p.x, p.y, p.z, 1, 1, p.r, p.g, p.b, px, py, p.ch, false);
+}
+};
 }

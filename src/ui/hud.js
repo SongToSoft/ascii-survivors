@@ -9,7 +9,7 @@ const HERO_CARDS_HTML = `
       <div class="hero-card-desc">Вампир: восстанавливает +1 HP за каждого убитого врага. Высокая скорость и сюрикены.</div>
     </button>
     <button type="button" class="hero-card" data-hero="mage">
-      <div class="hero-card-name">Маг</div>
+      <div class="hero-card-name">Пиромант</div>
       <div class="hero-card-desc">Призывает стены огня с 1% шансом создать пылающее огненное кольцо вокруг себя.</div>
     </button>
     <button type="button" class="hero-card" data-hero="barbarian">
