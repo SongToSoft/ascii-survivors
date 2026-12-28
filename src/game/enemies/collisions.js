@@ -11,7 +11,10 @@ export function collectNearbyProps(props, pl, out = []) {
 }
 
 export function resolveZombiePropCollisions(e, props) {
-  const zRad = e.type === 'minotaur' ? 14.5 : (e.type === 'ogre' ? 6.2 : 4.4);
+  const zRad = e.type === 'minotaur' ? 14.5
+    : (e.type === 'amun_priestess' ? 10.2
+    : (e.type === 'ogre' ? 6.2 : 4.4));
+
   for (let i = 0; i < props.length; i++) {
     const o = props[i];
     if (Math.abs(e.x - o.x) > 45 || Math.abs(e.y - o.y) > 45) continue;

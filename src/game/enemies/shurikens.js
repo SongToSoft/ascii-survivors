@@ -34,7 +34,8 @@ export function updateShurikens(ctx) {
       e.hp -= sh.dmg;
       e.hurtT = 0.16;
       const spd = Math.hypot(sh.vx, sh.vy) || 1;
-      const kb = e.type === 'minotaur' ? 0.4 : (e.type === 'ogre' ? 1.5 : 4.5);
+      const kb = (e.isBoss || e.type === 'minotaur' || e.type === 'amun_priestess') ? 0.4
+        : (e.type === 'ogre' ? 1.5 : 4.5);
       e.x += (sh.vx / spd) * kb;
       e.y += (sh.vy / spd) * kb;
       shurikens.splice(s, 1);

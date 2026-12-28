@@ -16,7 +16,7 @@ export function applyBoomerangHits(ctx, e, i) {
         e.hp -= bm.dmg;
         e.hurtT = 0.16;
         e.boomCd = 0.45;
-        e.freezeT = e.isBoss ? 1.1 : 2.5;
+        if (!e.isBoss) e.freezeT = 2.5;
         spawnParts(e.x, e.y, 15, 8, 120, 225, 255, 13);
         break;
       }

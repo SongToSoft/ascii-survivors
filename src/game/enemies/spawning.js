@@ -36,13 +36,16 @@ export function spawnEnemies(ctx) {
   if (pl.lvl >= (state.nextBossLvl || 5)) {
     const bossTier = Math.floor(pl.lvl / 5);
     state.nextBossLvl = (bossTier + 1) * 5;
-    const bossHp = 1200 + (bossTier - 1) * 700;
+    const isDesert = (state.stage || 1) === 2;
+    const bossType = isDesert ? 'amun_priestess' : 'minotaur';
+    const bossName = isDesert ? 'ЖРИЦА АМОНА' : 'ВЛАДЫКА МИНОТАВРОВ';
+    const bossHp = (isDesert ? 1500 : 1200) + (bossTier - 1) * 700;
     const ba = Math.random() * 6.28;
     const bd = 210;
     enemies.push({
-      type: 'minotaur',
+      type: bossType,
       isBoss: true,
-      name: 'ВЛАДЫКА МИНОТАВРОВ',
+      name: bossName,
       x: pl.x + Math.cos(ba) * bd,
       y: pl.y + Math.sin(ba) * bd,
       hp: bossHp,
@@ -57,6 +60,10 @@ export function spawnEnemies(ctx) {
       atkT: 0.6,
       atkAnim: 0
     });
-    spawnParts(pl.x + Math.cos(ba) * bd, pl.y + Math.sin(ba) * bd, 24, 28, 210, 72, 255, 14);
+    if (isDesert) {
+      spawnParts(pl.x + Math.cos(ba) * bd, pl.y + Math.sin(ba) * bd, 22, 28, 245, 192, 66, 14);
+    } else {
+      spawnParts(pl.x + Math.cos(ba) * bd, pl.y + Math.sin(ba) * bd, 24, 28, 210, 72, 255, 14);
+    }
   }
 }

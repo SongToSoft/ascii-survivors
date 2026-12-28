@@ -1,5 +1,6 @@
 import {
-  createConfig
+  createConfig,
+  isDebugMode
 } from './config.js';
 import {
   generateWorld
@@ -64,7 +65,23 @@ export function startGame(doc = document, target = window) {
     surface.resize(target.innerWidth, target.innerHeight);
     hud.setCell(config.CELL);
     hud.setZoom(config.ZOOM || 1);
-    if (state) hud.update(state.player, surface, lastInWater, state.enemies);
+    if (state) hud.update(state.player, surface, lastInWater, state.enemies, state.stage);
+  };
+
+  const onDebugKey = e => {
+    if (!isDebugMode || !isStarted || isDead || isChoosingUpgrade) return;
+    if (e.code === 'Digit1' || e.code === 'Digit2') {
+      const targetStage = e.code === 'Digit2' ? 2 : 1;
+      if (state.stage === targetStage && !isVictory) return;
+      e.preventDefault();
+      isVictory = false;
+      isPaused = false;
+      hud.hidePause();
+      hud.hideVictory();
+      resetProgress(state, state.player.hero, targetStage);
+      rebuildWorld(targetStage);
+      hud.update(state.player, surface, false, state.enemies, state.stage);
+    }
   };
 
   function dispose() {
@@ -80,6 +97,7 @@ export function startGame(doc = document, target = window) {
     unbindPause?.();
     unbindNextStage?.();
     gpu?.dispose();
+    target.removeEventListener('keydown', onDebugKey);
     target.removeEventListener('resize', resize);
     target.removeEventListener('pagehide', dispose);
   }
@@ -96,6 +114,7 @@ export function startGame(doc = document, target = window) {
     input = createKeyboard(target);
     const renderScene = createSceneRenderer(surface, config, state, world, effects);
     target.addEventListener('resize', resize);
+    target.addEventListener('keydown', onDebugKey);
     resize();
 
     const applyZoom = value => {
@@ -129,7 +148,7 @@ export function startGame(doc = document, target = window) {
       if (!isChoosingUpgrade) return;
       upgrade.apply(state.player);
       state.pendingLevelUps = Math.max(0, state.pendingLevelUps - 1);
-      hud.update(state.player, surface, lastInWater, state.enemies);
+      hud.update(state.player, surface, lastInWater, state.enemies, state.stage);
       openNextUpgradeIfNeeded();
     });
 
@@ -152,10 +171,10 @@ export function startGame(doc = document, target = window) {
       hud.hideVictory();
       advanceToNextStage(state);
       rebuildWorld(state.stage);
-      hud.update(state.player, surface, false, state.enemies);
+      hud.update(state.player, surface, false, state.enemies, state.stage);
     });
 
-    unbindStart = hud.bindStart(hero => {
+    unbindStart = hud.bindStart((hero, stage = 1) => {
       isStarted = true;
       isDead = false;
       isChoosingUpgrade = false;
@@ -163,9 +182,9 @@ export function startGame(doc = document, target = window) {
       isVictory = false;
       hud.hidePause();
       hud.hideVictory();
-      resetProgress(state, hero, 1);
-      rebuildWorld(1);
-      hud.update(state.player, surface, false, state.enemies);
+      resetProgress(state, hero, stage);
+      rebuildWorld(stage);
+      hud.update(state.player, surface, false, state.enemies, state.stage);
     });
     unbindRestart = hud.bindRestart(hero => {
       if (!isDead) return;
@@ -178,9 +197,9 @@ export function startGame(doc = document, target = window) {
       resetProgress(state, hero, 1);
       rebuildWorld(1);
       hud.hideDeath();
-      hud.update(state.player, surface, false, state.enemies);
+      hud.update(state.player, surface, false, state.enemies, state.stage);
     });
-    hud.update(state.player, surface, false, state.enemies);
+    hud.update(state.player, surface, false, state.enemies, state.stage);
     loop = createGameLoop({
       onFps: value => hud.setFps(value),
       update(dt, wind) {
@@ -193,7 +212,7 @@ export function startGame(doc = document, target = window) {
         }
         lastInWater = updateGame(state, world, input.state, effects, dt, wind);
         emitAmbient(world, state.player, effects, surface, state.stage);
-        hud.update(state.player, surface, lastInWater, state.enemies);
+        hud.update(state.player, surface, lastInWater, state.enemies, state.stage);
         if (state.player.hp <= 0) {
           isDead = true;
           hud.showDeath(state.player);

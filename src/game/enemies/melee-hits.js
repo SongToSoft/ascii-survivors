@@ -69,7 +69,9 @@ export function applyMeleeHits(ctx, e, i, motion) {
     e.hp -= takenDmg;
     e.hurtT = 0.16;
     e.hitCd = 0.26;
-    const kb = e.type === 'minotaur' ? 0.4 : (e.type === 'ogre' ? 1.8 : 5.5);
+    const kb = (e.isBoss || e.type === 'minotaur' || e.type === 'amun_priestess') ? 0.4
+      : (e.type === 'ogre' ? 1.8 : 5.5);
+
     e.x -= nx * kb;
     e.y -= ny * kb;
     if (e.hp <= 0) {

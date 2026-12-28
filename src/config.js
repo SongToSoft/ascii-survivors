@@ -14,3 +14,4 @@ export function createConfig() {
 export const CHARS = ".,':;-~=+*#%@&$";
 export const CLEN = CHARS.length;
 export const COS30 = 0.8660254;
+export const isDebugMode = true; // Меняется только в коде (true — включить режим отладки)

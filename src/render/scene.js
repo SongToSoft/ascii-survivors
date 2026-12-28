@@ -41,6 +41,9 @@ import {
   createDrawMinotaur
 } from './models/minotaur.js';
 import {
+  createDrawAmunPriestess
+} from './models/amun-priestess.js';
+import {
   createDrawPortal,
   PORTAL_POS
 } from './models/portal.js';
@@ -95,6 +98,7 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
     drawOgre = createDrawOgre(rasterizer, pl),
     drawDemoness = createDrawDemoness(rasterizer, pl),
     drawMinotaur = createDrawMinotaur(rasterizer, pl),
+    drawAmunPriestess = createDrawAmunPriestess(rasterizer, pl),
     drawPortal = createDrawPortal(rasterizer);
   const drawTree = createDrawTree(rasterizer),
     drawBoulder = createDrawBoulder(rasterizer),
@@ -286,6 +290,10 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
         const eWat = terrain(e.x, e.y) < waterThresh;
         if (!eWat) pShadow(e.x, e.y, 26.0, 0.58, px, py);
         drawMinotaur(e, px, py, eWat);
+      } else if (e.type === 'amun_priestess') {
+        const eWat = terrain(e.x, e.y) < waterThresh;
+        if (!eWat) pShadow(e.x, e.y, 18.2, 0.52, px, py);
+        drawAmunPriestess(e, px, py, eWat);
       } else {
         pShadow(e.x, e.y, 6.2, 0.32, px, py);
         drawBat(e, px, py);
