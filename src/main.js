@@ -68,10 +68,16 @@ export function startGame(doc = document, target = window) {
     if (state) hud.update(state.player, surface, lastInWater, state.enemies, state.stage);
   };
 
+  const STAGE_BY_KEY = {
+    Digit1: 1,
+    Digit2: 2,
+    Digit3: 3
+  };
+
   const onDebugKey = e => {
     if (!isDebugMode || !isStarted || isDead || isChoosingUpgrade) return;
-    if (e.code === 'Digit1' || e.code === 'Digit2') {
-      const targetStage = e.code === 'Digit2' ? 2 : 1;
+    const targetStage = STAGE_BY_KEY[e.code];
+    if (targetStage) {
       if (state.stage === targetStage && !isVictory) return;
       e.preventDefault();
       isVictory = false;

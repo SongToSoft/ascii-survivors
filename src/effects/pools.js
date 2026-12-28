@@ -55,11 +55,12 @@ export function createEffects(CFG) {
     r: 255,
     g: 255,
     b: 255,
-    ch: 9
+    ch: 9,
+    snow: false
   }));
   let pCur = 0;
 
-  function spawnParts(x, y, z, cnt, r, g, b, ch = 9) {
+  function spawnParts(x, y, z, cnt, r, g, b, ch = 9, isSnow = false) {
     for (let i = 0; i < cnt; i++) {
       const p = parts[pCur];
       pCur = (pCur + 1) % CFG.MAXP;
@@ -67,10 +68,18 @@ export function createEffects(CFG) {
       p.x = x;
       p.y = y;
       p.z = z;
-      p.vx = (Math.random() - .5) * 90;
-      p.vy = (Math.random() - .5) * 90;
-      p.vz = 40 + Math.random() * 60;
-      p.l = .45;
+      p.snow = isSnow;
+      if (isSnow) {
+        p.vx = (Math.random() - .5) * 10;
+        p.vy = (Math.random() - .5) * 10;
+        p.vz = -(9 + Math.random() * 6);
+        p.l = 3.5 + Math.random() * 1.5;
+      } else {
+        p.vx = (Math.random() - .5) * 90;
+        p.vy = (Math.random() - .5) * 90;
+        p.vz = 40 + Math.random() * 60;
+        p.l = .45;
+      }
       p.r = r;
       p.g = g;
       p.b = b;
@@ -103,12 +112,22 @@ export function createEffects(CFG) {
         p.a = false;
         continue;
       }
-      p.x += (p.vx + wind.x * 26) * dt;
-      p.y += (p.vy + wind.y * 26) * dt;
-      p.z = Math.max(0, p.z + p.vz * dt);
-      p.vz -= 185 * dt;
+      if (p.snow) {
+        const sway = Math.sin(p.l * 3.2 + i) * 6;
+        p.x += (p.vx + sway + wind.x * 10) * dt;
+        p.y += (p.vy + wind.y * 10) * dt;
+        p.z += p.vz * dt;
+        if (p.z <= 0) {
+          p.z = 0;
+          p.a = false;
+        }
+      } else {
+        p.x += (p.vx + wind.x * 26) * dt;
+        p.y += (p.vy + wind.y * 26) * dt;
+        p.z = Math.max(0, p.z + p.vz * dt);
+        p.vz -= 185 * dt;
+      }
     }
-
   }
   return {
     ripples,

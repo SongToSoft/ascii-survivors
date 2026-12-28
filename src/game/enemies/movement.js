@@ -26,6 +26,7 @@ export function updateEnemyMovement(ctx, e, i) {
   }
 
   const stage = (state?.stage || ctx.stage || 1);
+  const isSnow = stage === 3;
   const waterThresh = stage === 2 ? -0.52 : -0.22;
 
   const isGround = e.type !== 'bat' && e.type !== 'demoness';
@@ -35,7 +36,7 @@ export function updateEnemyMovement(ctx, e, i) {
     nx = ex / d,
     ny = ey / d,
     eTv = terrain(e.x, e.y),
-    eWat = eTv < waterThresh && isGround;
+    eWat = !isSnow && eTv < waterThresh && isGround;
   const baseSpd = e.type === 'bat' ? 70
     : (e.type === 'skeleton' ? 48
     : (e.type === 'ogre' ? 37
@@ -83,16 +84,19 @@ export function updateEnemyMovement(ctx, e, i) {
   if (isGround) {
     resolveZombiePropCollisions(e, nearbyProps);
     if (!isFrozen) {
+      const onIce = isSnow && eTv < waterThresh;
       if (eWat) {
         e.ripT -= dt;
         if (e.ripT <= 0) {
           addRipple(e.x, e.y);
           e.ripT = .42;
         }
-      } else if (stage === 2 || eTv > .06) {
+      } else if (onIce || stage === 2 || isSnow || eTv > .06) {
         e.trT -= dt;
         if (e.trT <= 0) {
-          const trailRad = e.type === 'minotaur' ? 16 : (e.type === 'amun_priestess' ? 12 : (e.type === 'ogre' ? 10 : 7));
+          const trailRad = e.type === 'minotaur' ? 16
+            : (e.type === 'amun_priestess' ? 12
+            : (e.type === 'ogre' ? 10 : (onIce ? 9 : 7)));
           addTrail(e.x, e.y, trailRad);
           e.trT = .22;
         }

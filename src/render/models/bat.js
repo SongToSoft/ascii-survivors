@@ -46,26 +46,33 @@ export function createDrawBat(rasterizer, pl) {
     const flapTip = Math.sin(flapPhase - 0.55) * 6.2;
     const hoverZ = 14.5 + Math.cos(flapPhase) * 1.4 - Math.sin(atk * Math.PI) * 2.5;
 
-    // Палитра: Уровень 2 (пустыня) — багрово-красная мышь, Уровень 1 — тёмно-фиолетовая
+    // Палитра: Уровень 3 (зима) — ледяная бело-голубая, Уровень 2 (пустыня) — багровая, Уровень 1 — тёмно-фиолетовая
     const isDesert = e.stage === 2;
-    const furR = isDesert ? 158 : 66;
-    const furG = isDesert ? 34 : 52;
-    const furB = isDesert ? 36 : 84;
-    const headR = isDesert ? 184 : 78;
-    const headG = isDesert ? 44 : 62;
-    const headB = isDesert ? 44 : 98;
-    const earInR = isDesert ? 236 : 168;
-    const earInG = isDesert ? 112 : 94;
-    const earInB = isDesert ? 96 : 148;
-    const eyeR = isDesert ? 255 : 245;
-    const eyeG = isDesert ? 210 : 72;
-    const eyeB = isDesert ? 64 : 68;
-    const boneR = isDesert ? 96 : 44;
-    const boneG = isDesert ? 22 : 36;
-    const boneB = isDesert ? 24 : 58;
-    const wingR = isDesert ? 196 : 94;
-    const wingG = isDesert ? 46 : 64;
-    const wingB = isDesert ? 42 : 122;
+    const isSnow = e.stage === 3;
+
+    const furR = isSnow ? 218 : (isDesert ? 158 : 66);
+    const furG = isSnow ? 236 : (isDesert ? 34 : 52);
+    const furB = isSnow ? 250 : (isDesert ? 36 : 84);
+
+    const headR = isSnow ? 238 : (isDesert ? 184 : 78);
+    const headG = isSnow ? 248 : (isDesert ? 44 : 62);
+    const headB = isSnow ? 255 : (isDesert ? 44 : 98);
+
+    const earInR = isSnow ? 120 : (isDesert ? 236 : 168);
+    const earInG = isSnow ? 196 : (isDesert ? 112 : 94);
+    const earInB = isSnow ? 248 : (isDesert ? 96 : 148);
+
+    const eyeR = isSnow ? 70 : (isDesert ? 255 : 245);
+    const eyeG = isSnow ? 225 : (isDesert ? 210 : 72);
+    const eyeB = isSnow ? 255 : (isDesert ? 64 : 68);
+
+    const boneR = isSnow ? 74 : (isDesert ? 96 : 44);
+    const boneG = isSnow ? 118 : (isDesert ? 22 : 36);
+    const boneB = isSnow ? 162 : (isDesert ? 24 : 58);
+
+    const wingR = isSnow ? 152 : (isDesert ? 196 : 94);
+    const wingG = isSnow ? 208 : (isDesert ? 46 : 64);
+    const wingB = isSnow ? 245 : (isDesert ? 42 : 122);
 
     // Мохнатое тело и голова
     pBone(bx - c * 2.2, by - s * 2.2, hoverZ - 0.6, bx + c * 1.6, by + s * 1.6, hoverZ + 0.5, 2.2, 2.5, furR, furG, furB, cx, cy, 12);

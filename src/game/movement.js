@@ -24,7 +24,7 @@ function resolveObstacleCollisions(pl, props) {
         pl.y += (dy / d) * push;
       }
     } else if (o.t === 'tree' || o.t === 'palm') {
-      const obsRad = 4.2 * o.sc;
+      const obsRad = 4.2 * (o.sc || 1);
       const minDist = plRad + obsRad;
       const dx = pl.x - o.x,
         dy = pl.y - o.y,
@@ -92,9 +92,10 @@ export function updateMovement(state, world, keys, effects, dt) {
   }
 
   const stage = state.stage || 1;
+  const isSnow = stage === 3;
   const waterThresh = stage === 2 ? -0.52 : -0.22;
   const tv = terrain(pl.x, pl.y),
-    inWater = tv < waterThresh,
+    inWater = !isSnow && tv < waterThresh,
     spd = pl.spd * (inWater ? .64 : 1);
 
   pl.vx += (wx * spd - pl.vx) * Math.min(1, dt * 11);
@@ -112,10 +113,17 @@ export function updateMovement(state, world, keys, effects, dt) {
   if (mv > 12) {
     pl.wp += dt * mv * .115;
     const tvNow = terrain(pl.x, pl.y);
-    const inWatNow = tvNow < waterThresh;
+    const inWatNow = !isSnow && tvNow < waterThresh;
+    const onIceNow = isSnow && tvNow < waterThresh;
+
     if (!inWatNow && Math.hypot(pl.x - state.lastTrailX, pl.y - state.lastTrailY) > 6.5) {
-      // На Уровне 2 следы остаются на всём песке, на Уровне 1 — на траве (tv > 0.06)
-      if (stage === 2 || tvNow > .06) {
+      if (onIceNow) {
+        // Трещинки на льду на Уровне 3
+        addTrail(pl.x, pl.y, 13);
+        state.lastTrailX = pl.x;
+        state.lastTrailY = pl.y;
+      } else if (stage === 2 || isSnow || tvNow > .06) {
+        // Следы на песке (этап 2), снегу (этап 3) и траве (этап 1)
         addTrail(pl.x, pl.y, 11);
         state.lastTrailX = pl.x;
         state.lastTrailY = pl.y;
@@ -130,7 +138,7 @@ export function updateMovement(state, world, keys, effects, dt) {
       }
     }
   } else {
-    // Плавно приводим фазу шага к ближайшему положению покоя (sin(wp) = 0) без прокручивания назад
+    // Плавно приводим фазу шага к ближайшему положению покоя без прокручивания ног на месте
     const twoPi = Math.PI * 2;
     const rem = ((pl.wp % twoPi) + twoPi) % twoPi;
     const targetWp = pl.wp + (rem > Math.PI ? twoPi - rem : -rem);
@@ -146,5 +154,5 @@ export function updateMovement(state, world, keys, effects, dt) {
     }
   }
 
-  return terrain(pl.x, pl.y) < waterThresh;
+  return !isSnow && terrain(pl.x, pl.y) < waterThresh;
 }
