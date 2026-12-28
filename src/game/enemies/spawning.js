@@ -17,6 +17,7 @@ export function spawnEnemies(ctx) {
       d = 230 + Math.random() * 90;
     enemies.push({
       type,
+      stage: state.stage || 1,
       x: pl.x + Math.cos(a) * d,
       y: pl.y + Math.sin(a) * d,
       hp: enemyHp,

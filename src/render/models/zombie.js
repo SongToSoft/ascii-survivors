@@ -35,107 +35,184 @@ export function createDrawZombie(rasterizer, pl) {
     const ang = Math.atan2(pl.y - e.y, pl.x - e.x);
     const c = Math.cos(ang),
       s = Math.sin(ang),
-      sub = wat ? -2.8 : 0;
+      sub = wat ? -3.0 : 0;
 
     const atk = e.atkAnim || 0;
-    const lunge = Math.sin(atk * Math.PI) * 3.2;
+    const lunge = Math.sin(atk * Math.PI) * 4.2;
     const zx = e.x + c * lunge,
       zy = e.y + s * lunge;
 
-    // Плавный шаг без подпрыгивания корпуса (одна ступня всегда опирается на землю)
-    const st = Math.sin(e.phase) * 4.4;
-    const lL = Math.max(0, Math.cos(e.phase)) * 2.1;
-    const lR = Math.max(0, -Math.cos(e.phase)) * 2.1;
-    const hipZ = 16.2 + sub;
+    const st = Math.sin(e.phase) * 5.2;
+    const hipZ = 16.5 + sub;
 
-    // Таз в поношенных штанах
-    pBone(zx - s * 2.0, zy + c * 2.0, hipZ, zx + s * 2.0, zy - c * 2.0, hipZ, 1.85, 1.85, 56, 66, 84, cx, cy, 11);
+    const isMummy = e.stage === 2;
 
-    // Левая нога: бедро -> колено -> голень -> стопа
+    if (isMummy) {
+      // Палитра мумии (Уровень 2): состаренные льняные бинты, тёмные зазоры перевязи и золотисто-янтарные глаза
+      const bndR = 214, bndG = 196, bndB = 152;
+      const bndHiR = 236, bndHiG = 222, bndHiB = 182;
+      const bndShR = 166, bndShG = 144, bndShB = 104;
+      const gapR = 96, gapG = 78, gapB = 54;
+      const eyeR = 255, eyeG = 198, eyeB = 54;
+
+      // Таз в бинтах
+      pBone(zx - s * 2.1, zy + c * 2.1, hipZ, zx + s * 2.1, zy - c * 2.1, hipZ, 2.2, 2.2, bndShR, bndShG, bndShB, cx, cy, 12);
+
+      // Забинтованные ноги с полосками перевязи
+      const hLx = zx - s * 2.2,
+        hLy = zy + c * 2.2;
+      const kLx = hLx + c * (st * 0.6 + 1.0),
+        kLy = hLy + s * (st * 0.6 + 1.0),
+        kLz = 9.2 + sub;
+      const fLx = hLx + c * st,
+        fLy = hLy + s * st,
+        fLz = 1.4 + sub;
+      pBone(hLx, hLy, hipZ, kLx, kLy, kLz, 2.15, 1.75, bndR, bndG, bndB, cx, cy, 12);
+      pCell((hLx + kLx) * 0.5, (hLy + kLy) * 0.5, (hipZ + kLz) * 0.5, 2.05, 2.05, gapR, gapG, gapB, cx, cy, 13);
+      pBone(kLx, kLy, kLz, fLx, fLy, fLz, 1.75, 1.35, bndHiR, bndHiG, bndHiB, cx, cy, 12);
+      pCell((kLx + fLx) * 0.5, (kLy + fLy) * 0.5, (kLz + fLz) * 0.5, 1.65, 1.65, bndShR, bndShG, bndShB, cx, cy, 13);
+      pBone(fLx, fLy, 1.0 + sub, fLx + c * 2.6, fLy + s * 2.6, 0.8 + sub, 1.25, 0.95, bndShR, bndShG, bndShB, cx, cy, 12);
+
+      const hRx = zx + s * 2.2,
+        hRy = zy - c * 2.2;
+      const kRx = hRx - c * (st * 0.6) + c * 1.0,
+        kRy = hRy - s * (st * 0.6) + s * 1.0,
+        kRz = 9.2 + sub;
+      const fRx = hRx - c * st,
+        fRy = hRy - s * st,
+        fRz = 1.4 + sub;
+      pBone(hRx, hRy, hipZ, kRx, kRy, kRz, 2.15, 1.75, bndR, bndG, bndB, cx, cy, 12);
+      pCell((hRx + kRx) * 0.5, (hRy + kRy) * 0.5, (hipZ + kRz) * 0.5, 2.05, 2.05, gapR, gapG, gapB, cx, cy, 13);
+      pBone(kRx, kRy, kRz, fRx, fRy, fRz, 1.75, 1.35, bndHiR, bndHiG, bndHiB, cx, cy, 12);
+      pCell((kRx + fRx) * 0.5, (kRy + fRy) * 0.5, (kRz + fRz) * 0.5, 1.65, 1.65, bndShR, bndShG, bndShB, cx, cy, 13);
+      pBone(fRx, fRy, 1.0 + sub, fRx + c * 2.6, fRy + s * 2.6, 0.8 + sub, 1.25, 0.95, bndShR, bndShG, bndShB, cx, cy, 12);
+
+      // Сгорбленный торс мумии, обмотанный слоями бинтов
+      const shZ = hipZ + 9.2;
+      const topX = zx + c * (1.8 + lunge * 0.25),
+        topY = zy + s * (1.8 + lunge * 0.25);
+      pBone(zx, zy, hipZ, topX, topY, shZ, 2.75, 3.65, bndR, bndG, bndB, cx, cy, 12);
+
+      // Поперечные витки бинтов и тёмные швы на торсе
+      for (let b = 0; b < 3; b++) {
+        const bt = 0.24 + b * 0.26;
+        const bx = zx * (1 - bt) + topX * bt;
+        const by = zy * (1 - bt) + topY * bt;
+        const bz = hipZ * (1 - bt) + shZ * bt;
+        const rad = 2.8 + bt * 0.85;
+        pCell(bx + c * 0.4, by + s * 0.4, bz, rad, rad * 0.95, b === 1 ? gapR : bndHiR, b === 1 ? gapG : bndHiG, b === 1 ? gapB : bndHiB, cx, cy, 13);
+      }
+
+      // Свисающий со спины обрывок бинта, покачивающийся при ходьбе
+      const ragSway = Math.sin(e.phase * 1.4) * 1.6;
+      pBone(
+        topX - c * 2.6, topY - s * 2.6, shZ - 1.5,
+        zx - c * 4.4 - s * ragSway, zy - s * 4.4 + c * ragSway, hipZ - 3.5,
+        1.1, 0.45, bndShR, bndShG, bndShB, cx, cy, 11
+      );
+
+      // Забинтованная голова и прорезь со светящимися янтарными глазами
+      const headZ = shZ + 1.4;
+      const headX = topX + c * 1.4,
+        headY = topY + s * 1.4;
+      pBone(headX, headY, headZ, headX + c * 0.4, headY + s * 0.4, headZ + 3.4, 2.05, 1.9, bndHiR, bndHiG, bndHiB, cx, cy, 13);
+      // Тёмная щель для глаз между витками бинтов на лице
+      pCell(headX + c * 1.85, headY + s * 1.85, headZ + 2.15, 1.15, 0.65, gapR, gapG, gapB, cx, cy, 13);
+      pCell(headX + c * 2.05 - s * 0.72, headY + s * 2.05 + c * 0.72, headZ + 2.15, 0.45, 0.45, eyeR, eyeG, eyeB, cx, cy, 14);
+      pCell(headX + c * 2.05 + s * 0.72, headY + s * 2.05 - c * 0.72, headZ + 2.15, 0.45, 0.45, eyeR, eyeG, eyeB, cx, cy, 14);
+
+      // Вытянутые вперёд забинтованные руки с болтающимися концами бинтов
+      const reachLift = Math.sin(atk * Math.PI) * 3.2;
+
+      const sLx = topX - s * 3.6,
+        sLy = topY + c * 3.6;
+      const eLx = sLx + c * (2.6 + lunge * 0.35),
+        eLy = sLy + s * (2.6 + lunge * 0.35);
+      const hLx2 = eLx + c * (3.0 + lunge * 0.4),
+        hLy2 = eLy + s * (3.0 + lunge * 0.4);
+      const armLz = shZ - 2.0 + reachLift;
+      pBone(sLx, sLy, shZ - 0.8, eLx, eLy, shZ - 1.5 + reachLift * 0.5, 1.35, 1.15, bndR, bndG, bndB, cx, cy, 12);
+      pBone(eLx, eLy, shZ - 1.5 + reachLift * 0.5, hLx2, hLy2, armLz, 1.15, 0.95, bndHiR, bndHiG, bndHiB, cx, cy, 12);
+      // Свисающий бинт с левого локтя
+      pBone(eLx, eLy, shZ - 1.8, eLx - c * 0.6, eLy - s * 0.6, shZ - 6.4 + ragSway * 0.5, 0.6, 0.25, bndShR, bndShG, bndShB, cx, cy, 11);
+
+      const sRx = topX + s * 3.6,
+        sRy = topY - c * 3.6;
+      const eRx = sRx + c * (2.6 + lunge * 0.35),
+        eRy = sRy + s * (2.6 + lunge * 0.35);
+      const hRx2 = eRx + c * (3.0 + lunge * 0.4),
+        hRy2 = eRy + s * (3.0 + lunge * 0.4);
+      const armRz = shZ - 2.2 + reachLift;
+      pBone(sRx, sRy, shZ - 0.8, eRx, eRy, shZ - 1.7 + reachLift * 0.5, 1.35, 1.15, bndR, bndG, bndB, cx, cy, 12);
+      pBone(eRx, eRy, shZ - 1.7 + reachLift * 0.5, hRx2, hRy2, armRz, 1.15, 0.95, bndHiR, bndHiG, bndHiB, cx, cy, 12);
+      // Свисающий бинт с правой кисти
+      pBone(hRx2, hRy2, armRz, hRx2 - c * 0.5, hRy2 - s * 0.5, armRz - 4.2 - ragSway * 0.5, 0.55, 0.25, bndShR, bndShG, bndShB, cx, cy, 11);
+      return;
+    }
+
+    // --- СТАНДАРТНЫЙ СКИН ЗОМБИ (Уровень 1) ---
+    // Таз
+    pBone(zx - s * 2.1, zy + c * 2.1, hipZ, zx + s * 2.1, zy - c * 2.1, hipZ, 2.2, 2.2, 54, 62, 78, cx, cy, 12);
+
+    // Ноги в порванных штанах
     const hLx = zx - s * 2.2,
       hLy = zy + c * 2.2;
-    const kLx = hLx + c * (st * 0.62 + 0.9),
-      kLy = hLy + s * (st * 0.62 + 0.9);
+    const kLx = hLx + c * (st * 0.6 + 1.0),
+      kLy = hLy + s * (st * 0.6 + 1.0),
+      kLz = 9.2 + sub;
     const fLx = hLx + c * st,
-      fLy = hLy + s * st;
-    pBone(hLx, hLy, hipZ, kLx, kLy, 9.1 + lL + sub, 1.65, 1.25, 58, 68, 86, cx, cy, 11);
-    pCell(kLx + c * 0.4, kLy + s * 0.4, 9.1 + lL + sub, 0.95, 0.9, 86, 80, 68, cx, cy, 10);
-    pBone(kLx, kLy, 9.1 + lL + sub, fLx, fLy, 1.7 + lL * 0.5 + sub, 1.25, 0.95, 52, 62, 78, cx, cy, 11);
-    pBone(fLx, fLy, 1.1 + lL * 0.5 + sub, fLx + c * 2.9, fLy + s * 2.9, 0.85 + lL * 0.5 + sub, 1.05, 0.8, 52, 42, 36, cx, cy, 12);
+      fLy = hLy + s * st,
+      fLz = 1.4 + sub;
+    pBone(hLx, hLy, hipZ, kLx, kLy, kLz, 2.1, 1.7, 54, 62, 78, cx, cy, 12);
+    pBone(kLx, kLy, kLz, fLx, fLy, fLz, 1.7, 1.3, 46, 52, 66, cx, cy, 12);
+    pBone(fLx, fLy, 1.0 + sub, fLx + c * 2.6, fLy + s * 2.6, 0.8 + sub, 1.2, 0.9, 52, 42, 36, cx, cy, 12);
 
-    // Правая нога (штанина порвана ниже колена, видна бледно-зелёная голень)
     const hRx = zx + s * 2.2,
       hRy = zy - c * 2.2;
-    const kRx = hRx - c * (st * 0.62) + c * 0.9,
-      kRy = hRy - s * (st * 0.62) + s * 0.9;
+    const kRx = hRx - c * (st * 0.6) + c * 1.0,
+      kRy = hRy - s * (st * 0.6) + s * 1.0,
+      kRz = 9.2 + sub;
     const fRx = hRx - c * st,
-      fRy = hRy - s * st;
-    pBone(hRx, hRy, hipZ, kRx, kRy, 9.1 + lR + sub, 1.65, 1.25, 58, 68, 86, cx, cy, 11);
-    pBone(kRx, kRy, 9.1 + lR + sub, (kRx + fRx) * 0.5, (kRy + fRy) * 0.5, 5.4 + lR * 0.7 + sub, 1.25, 1.05, 52, 62, 78, cx, cy, 11);
-    pBone((kRx + fRx) * 0.5, (kRy + fRy) * 0.5, 5.4 + lR * 0.7 + sub, fRx, fRy, 1.7 + lR * 0.5 + sub, 0.95, 0.85, 102, 152, 98, cx, cy, 10);
-    pBone(fRx, fRy, 1.1 + lR * 0.5 + sub, fRx + c * 2.9, fRy + s * 2.9, 0.85 + lR * 0.5 + sub, 1.05, 0.8, 52, 42, 36, cx, cy, 12);
+      fRy = hRy - s * st,
+      fRz = 1.4 + sub;
+    pBone(hRx, hRy, hipZ, kRx, kRy, kRz, 2.1, 1.7, 54, 62, 78, cx, cy, 12);
+    pBone(kRx, kRy, kRz, fRx, fRy, fRz, 1.7, 1.3, 46, 52, 66, cx, cy, 12);
+    pBone(fRx, fRy, 1.0 + sub, fRx + c * 2.6, fRy + s * 2.6, 0.8 + sub, 1.2, 0.9, 52, 42, 36, cx, cy, 12);
 
-    // Сгорбленный торс и аккуратная поношенная одежда по фигуре
+    // Сгорбленный торс
     const shZ = hipZ + 9.2;
-    const sway = Math.sin(e.phase) * 0.35;
-    const topX = zx + c * (2.3 + lunge * 0.35) - s * sway;
-    const topY = zy + s * (2.3 + lunge * 0.35) + c * sway;
+    const topX = zx + c * (1.8 + lunge * 0.25),
+      topY = zy + s * (1.8 + lunge * 0.25);
+    pBone(zx, zy, hipZ, topX, topY, shZ, 2.7, 3.6, 78, 94, 72, cx, cy, 12);
 
-    // Основа рубахи
-    pBone(zx, zy, hipZ + 0.4, topX, topY, shZ, 2.45, 3.3, 76, 98, 82, cx, cy, 12);
+    // Голова и светящиеся красные глаза
+    const headZ = shZ + 1.4;
+    const headX = topX + c * 1.4,
+      headY = topY + s * 1.4;
+    pBone(headX, headY, headZ, headX + c * 0.4, headY + s * 0.4, headZ + 3.4, 2.0, 1.85, 114, 152, 96, cx, cy, 13);
+    pCell(headX + c * 2.0 - s * 0.75, headY + s * 2.0 + c * 0.75, headZ + 2.2, 0.48, 0.48, 240, 62, 52, cx, cy, 14);
+    pCell(headX + c * 2.0 + s * 0.75, headY + s * 2.0 - c * 0.75, headZ + 2.2, 0.48, 0.48, 240, 62, 52, cx, cy, 14);
 
-    // Аккуратные короткие полы рубахи, прилегающие к бёдрам
-    pBone(zx - s * 2.1, zy + c * 2.1, hipZ + 0.4, zx - s * 2.3 - c * 0.3, zy + c * 2.3 - s * 0.3, hipZ - 2.1, 0.95, 1.05, 68, 88, 74, cx, cy, 10);
-    pBone(zx + s * 2.1, zy - c * 2.1, hipZ + 0.4, zx + s * 2.3 - c * 0.3, zy - c * 2.3 - s * 0.3, hipZ - 1.8, 0.95, 0.9, 68, 88, 74, cx, cy, 10);
+    // Вытянутые вперёд руки (поднимаются и тянутся к герою при ударе)
+    const reachLift = Math.sin(atk * Math.PI) * 3.2;
 
-    // Тонкий кожаный ремень и небольшая пряжка
-    pBone(zx + c * 0.2, zy + s * 0.2, hipZ + 0.3, zx + c * 0.35, zy + s * 0.35, hipZ + 1.4, 2.55, 2.55, 72, 50, 34, cx, cy, 11);
-    pCell(zx + c * 2.6, zy + s * 2.6, hipZ + 0.85, 0.75, 0.7, 168, 138, 68, cx, cy, 13);
+    const sLx = topX - s * 3.6,
+      sLy = topY + c * 3.6;
+    const eLx = sLx + c * (2.6 + lunge * 0.35),
+      eLy = sLy + s * (2.6 + lunge * 0.35);
+    const hLx2 = eLx + c * (3.0 + lunge * 0.4),
+      hLy2 = eLy + s * (3.0 + lunge * 0.4);
+    pBone(sLx, sLy, shZ - 0.8, eLx, eLy, shZ - 1.5 + reachLift * 0.5, 1.3, 1.1, 114, 152, 96, cx, cy, 12);
+    pBone(eLx, eLy, shZ - 1.5 + reachLift * 0.5, hLx2, hLy2, shZ - 2.0 + reachLift, 1.1, 0.9, 104, 140, 88, cx, cy, 12);
 
-    // Прилегающий поношенный жилет
-    pBone(zx + c * 0.6 - s * 1.75, zy + s * 0.6 + c * 1.75, hipZ + 1.5, topX + c * 0.8 - s * 2.0, topY + s * 0.8 + c * 2.0, shZ - 0.2, 1.05, 1.25, 96, 68, 48, cx, cy, 12);
-    pBone(zx + c * 0.6 + s * 1.75, zy + s * 0.6 - c * 1.75, hipZ + 1.5, topX + c * 0.8 + s * 2.0, topY + s * 0.8 - c * 2.0, shZ - 0.2, 1.05, 1.25, 96, 68, 48, cx, cy, 12);
-    pBone(zx - c * 1.0, zy - s * 1.0, hipZ + 1.5, topX - c * 1.0, topY - s * 1.0, shZ - 0.2, 2.1, 2.75, 86, 60, 42, cx, cy, 11);
-
-    // Воротник, шея и голова зомби
-    const neckZ = shZ + 0.1;
-    const headZ = neckZ + 1.7;
-    const hx = topX + c * 1.35,
-      hy = topY + s * 1.35;
-    pBone(topX, topY, shZ - 0.2, topX + c * 0.35, topY + s * 0.35, shZ + 0.55, 2.05, 1.85, 92, 112, 96, cx, cy, 11);
-    pBone(topX + c * 0.35, topY + s * 0.35, neckZ, hx, hy, headZ, 1.25, 1.2, 98, 148, 94, cx, cy, 10);
-    pBone(hx, hy, headZ, hx + c * 0.45, hy + s * 0.45, headZ + 4.3, 1.95, 1.8, 116, 174, 110, cx, cy, 12);
-
-    // Впалые тёмные глазницы и растрёпанные пряди волос
-    pCell(hx + c * 2.0 - s * 0.75, hy + s * 2.0 + c * 0.75, headZ + 2.6, 0.55, 0.55, 32, 42, 34, cx, cy, 8);
-    pCell(hx + c * 2.0 + s * 0.75, hy + s * 2.0 - c * 0.75, headZ + 2.6, 0.55, 0.55, 32, 42, 34, cx, cy, 8);
-    pBone(hx - c * 0.55, hy - s * 0.55, headZ + 3.9, hx - c * 1.6, hy - s * 1.6, headZ + 2.1, 1.65, 1.1, 52, 56, 54, cx, cy, 10);
-    pBone(hx + c * 0.3 - s * 1.1, hy + s * 0.3 + c * 1.1, headZ + 4.2, hx + c * 1.0 - s * 1.5, hy + s * 1.0 + c * 1.5, headZ + 3.0, 0.65, 0.4, 52, 56, 54, cx, cy, 9);
-
-    // Руки в рукавах рубахи + ударный выпад при атаке
-    const aw = Math.sin(e.phase * 1.3) * 1.2;
-    const strikeReach = lunge * 1.1;
-    const strikeLift = Math.sin(atk * Math.PI) * 3.1;
-
-    const sLx = topX - s * 3.5,
-      sLy = topY + c * 3.5;
-    const eLx = sLx + c * (3.6 + strikeReach * 0.5) - s * 0.45,
-      eLy = sLy + s * (3.6 + strikeReach * 0.5) + c * 0.45;
-    const hLx2 = eLx + c * (4.1 + strikeReach),
-      hLy2 = eLy + s * (4.1 + strikeReach);
-    pBone(sLx, sLy, shZ - 0.6, eLx, eLy, shZ - 2.5 + aw * 0.5 + strikeLift * 0.5, 1.3, 1.0, 76, 98, 82, cx, cy, 11);
-    pBone(eLx, eLy, shZ - 2.5 + aw * 0.5 + strikeLift * 0.5, hLx2, hLy2, shZ - 3.7 + aw - strikeLift, 0.95, 0.75, 112, 168, 106, cx, cy, 9);
-    pCell(hLx2 + c * 0.65, hLy2 + s * 0.65, shZ - 3.8 + aw - strikeLift, 0.7, 0.7, 134, 188, 126, cx, cy, 12);
-
-    const sRx = topX + s * 3.5,
-      sRy = topY - c * 3.5;
-    const eRx = sRx + c * (3.6 + strikeReach * 0.5) + s * 0.45,
-      eRy = sRy + s * (3.6 + strikeReach * 0.5) - c * 0.45;
-    const hRx2 = eRx + c * (4.1 + strikeReach),
-      hRy2 = eRy + s * (4.1 + strikeReach);
-    pBone(sRx, sRy, shZ - 0.6, eRx, eRy, shZ - 2.5 - aw * 0.5 + strikeLift * 0.5, 1.3, 1.0, 76, 98, 82, cx, cy, 11);
-    pBone(eRx, eRy, shZ - 2.5 - aw * 0.5 + strikeLift * 0.5, hRx2, hRy2, shZ - 3.7 - aw - strikeLift, 0.95, 0.75, 112, 168, 106, cx, cy, 9);
-    pCell(hRx2 + c * 0.65, hRy2 + s * 0.65, shZ - 3.8 - aw - strikeLift, 0.7, 0.7, 134, 188, 126, cx, cy, 12);
+    const sRx = topX + s * 3.6,
+      sRy = topY - c * 3.6;
+    const eRx = sRx + c * (2.6 + lunge * 0.35),
+      eRy = sRy + s * (2.6 + lunge * 0.35);
+    const hRx2 = eRx + c * (3.0 + lunge * 0.4),
+      hRy2 = eRy + s * (3.0 + lunge * 0.4);
+    pBone(sRx, sRy, shZ - 0.8, eRx, eRy, shZ - 1.7 + reachLift * 0.5, 1.3, 1.1, 114, 152, 96, cx, cy, 12);
+    pBone(eRx, eRy, shZ - 1.7 + reachLift * 0.5, hRx2, hRy2, shZ - 2.2 + reachLift, 1.1, 0.9, 104, 140, 88, cx, cy, 12);
   }
   return drawZombie;
 }

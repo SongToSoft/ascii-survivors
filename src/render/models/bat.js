@@ -37,70 +37,88 @@ export function createDrawBat(rasterizer, pl) {
       s = Math.sin(ang);
 
     const atk = e.atkAnim || 0;
-    const lunge = Math.sin(atk * Math.PI) * 3.2;
+    const lunge = Math.sin(atk * Math.PI) * 3.8;
     const bx = e.x + c * lunge,
       by = e.y + s * lunge;
 
-    const flapPhase = e.phase * 2.2;
-    const flMid = Math.sin(flapPhase) * 3.6;
-    const flTip = Math.sin(flapPhase - 0.55) * 6.8;
-    const bz = 23.5 + Math.cos(flapPhase) * 1.8 - Math.sin(atk * Math.PI) * 2.4;
+    const flapPhase = e.phase * 2.4;
+    const flapMid = Math.sin(flapPhase) * 3.4;
+    const flapTip = Math.sin(flapPhase - 0.55) * 6.2;
+    const hoverZ = 14.5 + Math.cos(flapPhase) * 1.4 - Math.sin(atk * Math.PI) * 2.5;
 
-    pBone(bx - c * 2.6, by - s * 2.6, bz - 1.2, bx + c * 1.4, by + s * 1.4, bz + 0.5, 1.35, 2.05, 86, 54, 112, cx, cy, 12);
-    const hx = bx + c * 2.4,
-      hy = by + s * 2.4,
-      hz = bz + 1.2;
-    pCell(hx, hy, hz, 1.75, 1.7, 104, 66, 134, cx, cy, 13);
-    pBone(hx - s * 1.1, hy + c * 1.1, hz + 0.8, hx - s * 1.9 - c * 0.5, hy + c * 1.9 - s * 0.5, hz + 3.4, 0.75, 0.25, 118, 76, 150, cx, cy, 12);
-    pBone(hx + s * 1.1, hy - c * 1.1, hz + 0.8, hx + s * 1.9 - c * 0.5, hy - c * 1.9 - s * 0.5, hz + 3.4, 0.75, 0.25, 118, 76, 150, cx, cy, 12);
-    pCell(hx + c * 1.4 - s * 0.65, hy + s * 1.4 + c * 0.65, hz + 0.3, 0.45, 0.45, 255, 198, 74, cx, cy, 14);
-    pCell(hx + c * 1.4 + s * 0.65, hy + s * 1.4 - c * 0.65, hz + 0.3, 0.45, 0.45, 255, 198, 74, cx, cy, 14);
-    pCell(hx + c * 1.6 - s * 0.45, hy + s * 1.6 + c * 0.45, hz - 0.8, 0.35, 0.35, 245, 248, 255, cx, cy, 14);
-    pCell(hx + c * 1.6 + s * 0.45, hy + s * 1.6 - c * 0.45, hz - 0.8, 0.35, 0.35, 245, 248, 255, cx, cy, 14);
+    // Палитра: Уровень 2 (пустыня) — багрово-красная мышь, Уровень 1 — тёмно-фиолетовая
+    const isDesert = e.stage === 2;
+    const furR = isDesert ? 158 : 66;
+    const furG = isDesert ? 34 : 52;
+    const furB = isDesert ? 36 : 84;
+    const headR = isDesert ? 184 : 78;
+    const headG = isDesert ? 44 : 62;
+    const headB = isDesert ? 44 : 98;
+    const earInR = isDesert ? 236 : 168;
+    const earInG = isDesert ? 112 : 94;
+    const earInB = isDesert ? 96 : 148;
+    const eyeR = isDesert ? 255 : 245;
+    const eyeG = isDesert ? 210 : 72;
+    const eyeB = isDesert ? 64 : 68;
+    const boneR = isDesert ? 96 : 44;
+    const boneG = isDesert ? 22 : 36;
+    const boneB = isDesert ? 24 : 58;
+    const wingR = isDesert ? 196 : 94;
+    const wingG = isDesert ? 46 : 64;
+    const wingB = isDesert ? 42 : 122;
 
-    pBone(bx - c * 2.4 - s * 1.0, by - s * 2.4 + c * 1.0, bz - 1.2, bx - c * 4.2 - s * 1.3, by - s * 4.2 + c * 1.3, bz - 2.4, 0.45, 0.35, 72, 46, 94, cx, cy, 10);
-    pBone(bx - c * 2.4 + s * 1.0, by - s * 2.4 - c * 1.0, bz - 1.2, bx - c * 4.2 + s * 1.3, by - s * 4.2 - c * 1.3, bz - 2.4, 0.45, 0.35, 72, 46, 94, cx, cy, 10);
+    // Мохнатое тело и голова
+    pBone(bx - c * 2.2, by - s * 2.2, hoverZ - 0.6, bx + c * 1.6, by + s * 1.6, hoverZ + 0.5, 2.2, 2.5, furR, furG, furB, cx, cy, 12);
+    pCell(bx + c * 2.5, by + s * 2.5, hoverZ + 1.1, 2.1, 2.1, headR, headG, headB, cx, cy, 13);
 
+    // Острые уши
+    pBone(bx + c * 1.8 - s * 1.2, by + s * 1.8 + c * 1.2, hoverZ + 2.3, bx + c * 1.5 - s * 2.0, by + s * 1.5 + c * 2.0, hoverZ + 5.2, 1.0, 0.25, furR, furG, furB, cx, cy, 13);
+    pBone(bx + c * 1.8 + s * 1.2, by + s * 1.8 - c * 1.2, hoverZ + 2.3, bx + c * 1.5 + s * 2.0, by + s * 1.5 - c * 2.0, hoverZ + 5.2, 1.0, 0.25, furR, furG, furB, cx, cy, 13);
+    pCell(bx + c * 2.0 - s * 1.5, by + s * 2.0 + c * 1.5, hoverZ + 3.4, 0.5, 0.5, earInR, earInG, earInB, cx, cy, 14);
+    pCell(bx + c * 2.0 + s * 1.5, by + s * 2.0 - c * 1.5, hoverZ + 3.4, 0.5, 0.5, earInR, earInG, earInB, cx, cy, 14);
+
+    // Светящиеся глаза и белые клыки
+    pCell(bx + c * 3.9 - s * 0.85, by + s * 3.9 + c * 0.85, hoverZ + 1.45, 0.52, 0.52, eyeR, eyeG, eyeB, cx, cy, 14);
+    pCell(bx + c * 3.9 + s * 0.85, by + s * 3.9 - c * 0.85, hoverZ + 1.45, 0.52, 0.52, eyeR, eyeG, eyeB, cx, cy, 14);
+    pCell(bx + c * 3.8 - s * 0.55, by + s * 3.8 + c * 0.55, hoverZ + 0.15, 0.35, 0.45, 245, 245, 250, cx, cy, 14);
+    pCell(bx + c * 3.8 + s * 0.55, by + s * 3.8 - c * 0.55, hoverZ + 0.15, 0.35, 0.45, 245, 245, 250, cx, cy, 14);
+
+    // Маленькие лапки сзади
+    pBone(bx - c * 2.2 - s * 0.9, by - s * 2.2 + c * 0.9, hoverZ - 1.2, bx - c * 3.6 - s * 1.1, by - s * 3.6 + c * 1.1, hoverZ - 2.6, 0.45, 0.35, boneR, boneG, boneB, cx, cy, 11);
+    pBone(bx - c * 2.2 + s * 0.9, by - s * 2.2 - c * 0.9, hoverZ - 1.2, bx - c * 3.6 + s * 1.1, by - s * 3.6 - c * 1.1, hoverZ - 2.6, 0.45, 0.35, boneR, boneG, boneB, cx, cy, 11);
+
+    // Левое и правое крыло (костяной каркас + перепонки)
     for (let side = -1; side <= 1; side += 2) {
-      const rx = -s * side,
-        ry = c * side;
+      const rx = -s * side;
+      const ry = c * side;
 
-      const shX = bx + c * 0.6 + rx * 1.6;
-      const shY = by + s * 0.6 + ry * 1.6;
-      const wrX = bx + c * 2.2 + rx * 6.8;
-      const wrY = by + s * 2.2 + ry * 6.8;
-      const wrZ = bz + 0.6 + flMid;
+      const shX = bx + rx * 1.6;
+      const shY = by + ry * 1.6;
+      const shZ = hoverZ + 0.4;
 
-      pBone(shX, shY, bz + 0.3, wrX, wrY, wrZ, 0.85, 0.65, 118, 74, 152, cx, cy, 12);
-      pCell(wrX + c * 0.8, wrY + s * 0.8, wrZ + 0.3, 0.45, 0.45, 215, 205, 225, cx, cy, 13);
+      const jX = bx + rx * 6.4 + c * 0.8;
+      const jY = by + ry * 6.4 + s * 0.8;
+      const jZ = hoverZ + 1.8 + flapMid;
 
-      const tip1X = bx + c * 1.0 + rx * 14.5,
-        tip1Y = by + s * 1.0 + ry * 14.5,
-        tip1Z = bz + flTip;
-      const tip2X = bx - c * 2.4 + rx * 12.2,
-        tip2Y = by - s * 2.4 + ry * 12.2,
-        tip2Z = bz - 0.8 + flTip * 0.78;
-      const tip3X = bx - c * 4.6 + rx * 7.6,
-        tip3Y = by - s * 4.6 + ry * 7.6,
-        tip3Z = bz - 1.4 + flMid * 0.55;
+      const tipX = bx + rx * 12.2 - c * 0.6;
+      const tipY = by + ry * 12.2 - s * 0.6;
+      const tipZ = hoverZ + 0.6 + flapTip;
 
-      pBone(wrX, wrY, wrZ, tip1X, tip1Y, tip1Z, 0.6, 0.25, 112, 70, 144, cx, cy, 11);
-      pBone(wrX, wrY, wrZ, tip2X, tip2Y, tip2Z, 0.55, 0.25, 102, 62, 134, cx, cy, 10);
-      pBone(wrX, wrY, wrZ, tip3X, tip3Y, tip3Z, 0.5, 0.25, 96, 58, 126, cx, cy, 10);
+      const inTipX = bx + rx * 7.8 - c * 2.8;
+      const inTipY = by + ry * 7.8 - s * 2.8;
+      const inTipZ = hoverZ - 1.4 + flapTip * 0.65;
 
-      const mid12X = (tip1X + tip2X) * 0.5,
-        mid12Y = (tip1Y + tip2Y) * 0.5,
-        mid12Z = (tip1Z + tip2Z) * 0.5;
-      const mid23X = (tip2X + tip3X) * 0.5,
-        mid23Y = (tip2Y + tip3Y) * 0.5,
-        mid23Z = (tip2Z + tip3Z) * 0.5;
-      const bodyBackX = bx - c * 2.2 + rx * 1.5,
-        bodyBackY = by - s * 2.2 + ry * 1.5;
+      pBone(shX, shY, shZ, jX, jY, jZ, 0.65, 0.55, boneR, boneG, boneB, cx, cy, 12);
+      pBone(jX, jY, jZ, tipX, tipY, tipZ, 0.55, 0.25, boneR, boneG, boneB, cx, cy, 12);
+      pBone(jX, jY, jZ, inTipX, inTipY, inTipZ, 0.45, 0.25, boneR, boneG, boneB, cx, cy, 11);
 
-      pBone((shX + wrX) * 0.5, (shY + wrY) * 0.5, (bz + wrZ) * 0.5, mid12X, mid12Y, mid12Z, 1.35, 0.85, 84, 44, 114, cx, cy, 8);
-      pBone(bodyBackX, bodyBackY, bz - 0.6, mid23X, mid23Y, mid23Z, 1.45, 0.85, 78, 40, 106, cx, cy, 8);
-      pBone(bodyBackX, bodyBackY, bz - 0.8, tip3X, tip3Y, tip3Z, 1.1, 0.65, 74, 38, 100, cx, cy, 7);
+      const midWingX = (shX + jX + inTipX) / 3;
+      const midWingY = (shY + jY + inTipY) / 3;
+      const midWingZ = (shZ + jZ + inTipZ) / 3;
+      pBone(shX, shY, shZ - 0.3, inTipX, inTipY, inTipZ, 1.35, 1.15, wingR, wingG, wingB, cx, cy, 9);
+      pBone(midWingX, midWingY, midWingZ, (tipX + inTipX) * 0.5, (tipY + inTipY) * 0.5, (tipZ + inTipZ) * 0.5, 1.45, 0.95, wingR, wingG, wingB, cx, cy, 9);
     }
   }
+
   return drawBat;
 }
