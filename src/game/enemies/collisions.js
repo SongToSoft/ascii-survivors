@@ -20,8 +20,9 @@ export function resolveZombiePropCollisions(e, props) {
   if (!props || props.length === 0) return;
 
   const zRad = e.type === 'minotaur' ? 14.5
+    : (e.type === 'lich_knight' ? 14.5
     : (e.type === 'amun_priestess' ? 10.2
-    : (e.type === 'ogre' ? 6.2 : 4.4));
+    : (e.type === 'ogre' ? 6.2 : 4.4)));
 
   for (let i = 0; i < props.length; i++) {
     const o = props[i];

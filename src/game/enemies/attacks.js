@@ -22,7 +22,8 @@ export function updateEnemyAttack(ctx, e, motion) {
           : (e.type === 'ogre' ? 1.35
           : (e.type === 'demoness' ? 1.2
           : (e.type === 'minotaur' ? 1.45
-          : (e.type === 'amun_priestess' ? 1.25 : 1.1)))));
+          : (e.type === 'lich_knight' ? 1.45
+          : (e.type === 'amun_priestess' ? 1.25 : 1.1))))));
         e.atkAnim = 1.0;
         e.x += nx * 2.5;
         e.y += ny * 2.5;
@@ -40,7 +41,8 @@ export function updateEnemyAttack(ctx, e, motion) {
               : (e.type === 'ogre' ? 22
               : (e.type === 'demoness' ? 26
               : (e.type === 'minotaur' ? 34
-              : (e.type === 'amun_priestess' ? 38 : 10)))));
+              : (e.type === 'lich_knight' ? 34
+              : (e.type === 'amun_priestess' ? 38 : 10))))));
           const blockMul = 1 - (pl.dmgBlock || 0);
           const finalDmg = Math.max(1, Math.round(rawDmg * blockMul));
           pl.hp = Math.max(0, pl.hp - finalDmg);

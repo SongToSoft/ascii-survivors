@@ -46,7 +46,394 @@ export function createDrawOgre(rasterizer, pl) {
 		const hipZ = 20.6 + sub;
 
 		const isAnubis = e.stage === 2;
+		const isTroll = e.stage === 3;
 
+		// --- СНЕЖНЫЙ ТРОЛЛЬ / ТРЕТИЙ СКИН ОГРА ---
+		if (isTroll) {
+			const skin = [106, 137, 145];
+			const skinHi = [137, 166, 171];
+			const skinDark = [77, 105, 115];
+
+			const leather = [75, 61, 52];
+			const leatherHi = [113, 91, 70];
+
+			const fur = [153, 164, 166];
+			const furHi = [198, 205, 200];
+
+			const horn = [137, 127, 106];
+			const hornHi = [205, 195, 167];
+			const hornTip = [239, 230, 205];
+
+			const hair = [46, 60, 65];
+			const metal = [78, 92, 103];
+			const eye = [250, 193, 79];
+			const mouth = [41, 48, 53];
+
+			/*
+			 * Локальные координаты:
+			 * f — вперёд по направлению к игроку;
+			 * q — в сторону левого плеча;
+			 * z — высота с уже учтённым погружением.
+			 *
+			 * Используем существующие pBone / pCell:
+			 * вспышка попадания и заморозка сохраняются.
+			 */
+			const bone = (
+				f1, q1, z1,
+				f2, q2, z2,
+				r1, r2, color, ci = 12
+			) => {
+				pBone(
+					ox + c * f1 - s * q1,
+					oy + s * f1 + c * q1,
+					z1,
+					ox + c * f2 - s * q2,
+					oy + s * f2 + c * q2,
+					z2,
+					r1, r2,
+					color[0], color[1], color[2],
+					cx, cy, ci
+				);
+			};
+
+			const cell = (
+				f, q, z,
+				rx, ry, color, ci = 13
+			) => {
+				pCell(
+					ox + c * f - s * q,
+					oy + s * f + c * q,
+					z,
+					rx, ry,
+					color[0], color[1], color[2],
+					cx, cy, ci
+				);
+			};
+
+			// Таз: исходные положение и размеры.
+			bone(
+				0, 2.8, hipZ,
+				0, -2.8, hipZ,
+				2.5, 2.5, leather, 11
+			);
+
+			// Ноги: те же суставы, радиусы и фазы шага.
+			for (const side of [1, -1]) {
+				const q = side * 3.1;
+				const step = side * st;
+				const lift = side === 1 ? lL : lR;
+
+				const kneeF = step * 0.62 + 1.3;
+				const kneeZ = 11.4 + lift + sub;
+
+				const footF = step;
+				const footZ = 2.0 + lift * 0.55 + sub;
+
+				const ankleF = kneeF * 0.25 + footF * 0.75;
+				const ankleZ = 4.2 + lift * 0.6 + sub;
+
+				// Бедро, колено и голень.
+				bone(
+					0, q, hipZ,
+					kneeF, q, kneeZ,
+					2.55, 1.95, skin
+				);
+				cell(
+					kneeF + 0.6, q, kneeZ,
+					1.55, 1.5, skinHi, 12
+				);
+				bone(
+					kneeF, q, kneeZ,
+					footF, q, footZ,
+					2.0, 1.45, skin, 11
+				);
+
+				// Кожаная обмотка и её свисающий край.
+				cell(
+					ankleF, q, ankleZ,
+					1.85, 1.85, leatherHi
+				);
+				bone(
+					ankleF, q + side * 1.4, ankleZ,
+					ankleF, q + side * 1.9, ankleZ - 2.6,
+					0.55, 0.65, leather
+				);
+
+				// Меховая кромка обмотки.
+				bone(
+					ankleF, q, ankleZ + 0.7,
+					ankleF, q, ankleZ + 1.5,
+					1.85, 1.65, fur
+				);
+
+				// Стопа: исходная длина и высота.
+				bone(
+					footF, q, 1.2 + lift * 0.55 + sub,
+					footF + 3.8, q, 0.9 + lift * 0.55 + sub,
+					1.5, 1.15, skinHi
+				);
+			}
+
+			// Пояс.
+			bone(
+				0, 0, hipZ - 0.2,
+				0, 0, hipZ + 2.6,
+				3.65, 3.55, leather
+			);
+
+			// Две накладки и передние полосы повязки.
+			for (const side of [1, -1]) {
+				cell(
+					3.4, side * 1.4, hipZ + 1.2,
+					1.25, 1.25, leatherHi, 14
+				);
+
+				bone(
+					3.1, side * 1.0, hipZ,
+					3.6, side * 1.1, hipZ - 6.2,
+					1.15, 1.1, leatherHi, 13
+				);
+
+				bone(
+					0, side * 3.6, hipZ + 0.2,
+					0, side * 4.2, hipZ - 5.2,
+					1.4, 1.6, leather
+				);
+
+				// Неровная меховая отделка по бокам.
+				bone(
+					0.3, side * 3.7, hipZ - 1.0,
+					0.5, side * 4.0, hipZ - 4.8,
+					0.8, 0.45, fur
+				);
+			}
+
+			// Костяная пряжка.
+			cell(3.85, 0, hipZ + 1.2, 0.9, 1.1, hornHi, 14);
+
+			// Торс: геометрия стандартного огра.
+			const shZ = hipZ + 12.2;
+			const topF = 1.2 + lunge * 0.25;
+
+			bone(
+				0, 0, hipZ + 2.2,
+				topF, 0, shZ,
+				3.4, 4.95, skin
+			);
+
+			cell(
+				topF + 3.1, 1.9, shZ - 2.8,
+				2.25, 2.0, skinHi
+			);
+			cell(
+				topF + 3.1, -1.9, shZ - 2.8,
+				2.25, 2.0, skinHi
+			);
+			cell(
+				3.1, 0, hipZ + 5.6,
+				1.45, 1.55, skinHi
+			);
+
+			// Мех на спине, не закрывающий грудь.
+			// Покачивание использует уже существующую фазу волос.
+			for (let m = -1; m <= 1; m += 0.5) {
+				bone(
+					topF - 2.0, m * 3.4, shZ - 0.4,
+					-3.8, m * 3.8,
+					hipZ + 3.0 + hairWave * 0.3,
+					1.4, 0.55,
+					m === 0 ? furHi : fur,
+					11
+				);
+			}
+
+			// Шея и основа головы — на прежних местах.
+			const neckZ = shZ + 0.2;
+			const headZ = neckZ + 1.8;
+			const headF = topF + 1.1;
+
+			bone(
+				topF + 0.4, 0, neckZ,
+				headF, 0, headZ,
+				2.1, 1.95, skin, 11
+			);
+			bone(
+				headF, 0, headZ,
+				headF + 0.2, 0, headZ + 4.8,
+				2.35, 2.2, skinHi, 13
+			);
+
+			// Выступающая челюсть и тёмная линия рта.
+			cell(
+				headF + 1.7, 0, headZ + 0.4,
+				1.8, 1.2, skin
+			);
+			bone(
+				headF + 2.65, -1.0, headZ + 0.7,
+				headF + 2.65, 1.0, headZ + 0.7,
+				0.25, 0.25, mouth, 14
+			);
+
+			// Характерный длинный нос тролля.
+			bone(
+				headF + 2.0, 0, headZ + 3.7,
+				headF + 3.3, 0, headZ + 1.9,
+				0.75, 0.95, skin, 14
+			);
+			cell(
+				headF + 3.35, 0, headZ + 1.8,
+				0.95, 0.7, skinHi, 14
+			);
+
+			for (const side of [1, -1]) {
+				// Надбровные дуги.
+				bone(
+					headF + 2.0, side * 0.35, headZ + 3.8,
+					headF + 2.0, side * 1.55, headZ + 3.5,
+					0.5, 0.65, skinDark, 13
+				);
+
+				// Глаза остаются в исходных точках.
+				cell(
+					headF + 2.3, side * 0.9, headZ + 3.0,
+					0.65, 0.55, eye, 14
+				);
+
+				// Заострённые уши.
+				bone(
+					headF - 0.1, side * 1.9, headZ + 2.7,
+					headF - 0.8, side * 4.2, headZ + 3.7,
+					0.9, 0.15, skin, 13
+				);
+
+				// Нижние клыки, направленные вверх.
+				bone(
+					headF + 2.3, side * 1.25, headZ + 0.2,
+					headF + 2.8, side * 1.4, headZ + 2.0,
+					0.42, 0.10, hornTip, 14
+				);
+
+				// Волосы на висках; макушка остаётся открытой.
+				bone(
+					headF - 0.6, side * 1.8, headZ + 4.5,
+					headF - 0.9, side * 2.0, headZ + 0.3,
+					0.7, 0.35, hair, 13
+				);
+
+				/*
+				 * Рог из трёх сужающихся сегментов:
+				 * сначала наружу, затем вверх и немного вперёд.
+				 * Все точки привязаны к голове.
+				 */
+				bone(
+					headF - 0.4, side * 1.6, headZ + 4.6,
+					headF - 1.0, side * 3.6, headZ + 7.0,
+					1.0, 0.8, horn, 13
+				);
+				bone(
+					headF - 1.0, side * 3.6, headZ + 7.0,
+					headF - 0.6, side * 4.5, headZ + 10.3,
+					0.8, 0.48, hornHi, 13
+				);
+				bone(
+					headF - 0.6, side * 4.5, headZ + 10.3,
+					headF + 0.9, side * 3.9, headZ + 12.5,
+					0.48, 0.10, hornTip, 14
+				);
+			}
+
+			// Короткая борода вместо длинной гривы.
+			for (let m = -1; m <= 1; m++) {
+				bone(
+					headF + 1.5, m * 0.7, headZ - 0.1,
+					headF + 1.0, m * 0.5,
+					headZ - 2.7 + Math.abs(m) * 0.6,
+					0.65, 0.20, hair, 13
+				);
+			}
+
+			const slam = Math.sin(atk * Math.PI);
+
+			// Левая рука: исходные суставы и размеры.
+			const leftShoulderF = topF;
+			const leftShoulderQ = 5.2;
+			const leftElbowF = leftShoulderF - 0.6;
+			const leftElbowQ = leftShoulderQ + 1.8;
+			const leftHandF = leftElbowF + 2.8;
+			const leftHandQ = leftElbowQ + 0.5;
+
+			bone(
+				leftShoulderF, leftShoulderQ, shZ - 1.2,
+				leftElbowF, leftElbowQ, shZ - 5.6,
+				1.9, 1.6, skin
+			);
+			bone(
+				leftElbowF, leftElbowQ, shZ - 5.6,
+				leftHandF, leftHandQ, shZ - 9.4,
+				1.65, 1.35, skinHi
+			);
+			cell(
+				leftHandF - 0.6, leftHandQ, shZ - 8.6,
+				1.65, 1.65, leatherHi
+			);
+			cell(
+				leftHandF + 0.5, leftHandQ, shZ - 9.6,
+				1.45, 1.45, skinHi, 14
+			);
+
+			// Меховая отделка левого наруча.
+			cell(
+				leftHandF - 1.0, leftHandQ, shZ - 7.8,
+				1.7, 1.25, fur
+			);
+
+			// Правая рука: исходная анимация удара.
+			const rightShoulderF = topF;
+			const rightShoulderQ = -5.2;
+
+			const rightElbowF =
+				rightShoulderF + 1.2 + slam * 3.0;
+			const rightElbowQ = rightShoulderQ - 1.6;
+			const rightElbowZ = shZ - 5.2 + slam * 2.2;
+
+			const rightHandF =
+				rightElbowF + 3.2 + slam * 4.2;
+			const rightHandQ = rightElbowQ;
+			const rightHandZ = shZ - 8.2 + slam * 4.5;
+
+			bone(
+				rightShoulderF, rightShoulderQ, shZ - 1.2,
+				rightElbowF, rightElbowQ, rightElbowZ,
+				1.9, 1.6, skin
+			);
+			bone(
+				rightElbowF, rightElbowQ, rightElbowZ,
+				rightHandF, rightHandQ, rightHandZ,
+				1.65, 1.35, skinHi
+			);
+			cell(
+				rightHandF - 0.6, rightHandQ, rightHandZ + 0.6,
+				1.65, 1.65, metal
+			);
+			cell(
+				rightHandF + 0.6, rightHandQ, rightHandZ - 0.3,
+				1.45, 1.45, skinHi, 14
+			);
+
+			// Костяная накладка следует за ударной рукой.
+			bone(
+				rightHandF - 1.0,
+				rightHandQ - 1.2,
+				rightHandZ + 0.8,
+				rightHandF + 0.4,
+				rightHandQ - 1.2,
+				rightHandZ + 0.8,
+				0.45, 0.3, hornHi, 14
+			);
+
+			// Не допускаем отрисовку стандартного скина поверх.
+			return;
+		}
 		if (isAnubis) {
 			// Палитра Анубиса (Уровень 2): чёрно-обсидиановая кожа, яркое египетское золото, лазурит и белый лён
 			const skR = 36,

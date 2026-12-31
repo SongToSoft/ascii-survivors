@@ -38,9 +38,11 @@ export function spawnEnemies(ctx) {
     const bossTier = Math.floor(pl.lvl / 5);
     state.nextBossLvl = (bossTier + 1) * 5;
     const isDesert = (state.stage || 1) === 2;
-    const bossType = isDesert ? 'amun_priestess' : 'minotaur';
-    const bossName = isDesert ? 'ЖРИЦА АМОНА' : 'ВЛАДЫКА МИНОТАВРОВ';
-    const bossHp = (isDesert ? 1500 : 1200) + (bossTier - 1) * 700;
+    const isSnow = (state.stage || 1) === 3;
+    const bossType = isSnow ? 'lich_knight' : isDesert ? 'amun_priestess' : 'minotaur';
+    const bossName = isSnow ? 'ЛЕДЯНОЙ РЫЦАРЬ' : isDesert ? 'ЖРИЦА АМОНА' : 'ВЛАДЫКА МИНОТАВРОВ';
+    const baseHp = isSnow ? 1800 : (isDesert ? 1500 : 1200);
+    const bossHp = baseHp + (bossTier - 1) * 700;
     const ba = Math.random() * 6.28;
     const bd = 210;
     enemies.push({

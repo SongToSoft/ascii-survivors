@@ -42,14 +42,16 @@ export function updateEnemyMovement(ctx, e, i) {
     : (e.type === 'ogre' ? 37
     : (e.type === 'demoness' ? 46
     : (e.type === 'minotaur' ? 42
-    : (e.type === 'amun_priestess' ? 48 : 43)))));
+    : (e.type === 'lich_knight' ? 50
+    : (e.type === 'amun_priestess' ? 48 : 43))))));
   const spd = isFrozen ? 0 : baseSpd * (eWat ? .72 : 1);
   const stopDist = e.type === 'bat' ? 15.5
     : (e.type === 'skeleton' ? 19.5
     : (e.type === 'ogre' ? 23.0
     : (e.type === 'demoness' ? 21.0
     : (e.type === 'minotaur' ? 38.0
-    : (e.type === 'amun_priestess' ? 32.0 : 18.5)))));
+    : (e.type === 'lich_knight' ? 38.0
+    : (e.type === 'amun_priestess' ? 32.0 : 18.5))))));
   if (!isFrozen) {
     if (d > stopDist) {
       const moveStep = Math.min(spd * dt, d - stopDist);
@@ -68,7 +70,8 @@ export function updateEnemyMovement(ctx, e, i) {
       od2 = ox * ox + oy * oy;
     const minSep = (e.type === 'minotaur' || o.type === 'minotaur') ? 22
       : ((e.type === 'amun_priestess' || o.type === 'amun_priestess') ? 17
-      : ((e.type === 'ogre' || o.type === 'ogre') ? 14 : 11));
+      : ((e.type === 'lich_knight' || o.type === 'lich_knight') ? 22
+      : ((e.type === 'ogre' || o.type === 'ogre') ? 14 : 11)));
 
     if (od2 > 0.01 && od2 < minSep * minSep) {
       const od = Math.sqrt(od2);
@@ -96,7 +99,8 @@ export function updateEnemyMovement(ctx, e, i) {
         if (e.trT <= 0) {
           const trailRad = e.type === 'minotaur' ? 16
             : (e.type === 'amun_priestess' ? 12
-            : (e.type === 'ogre' ? 10 : (onIce ? 9 : 7)));
+            : (e.type === 'lich_knight' ? 12
+            : (e.type === 'ogre' ? 10 : (onIce ? 9 : 7))));
           addTrail(e.x, e.y, trailRad);
           e.trT = .22;
         }

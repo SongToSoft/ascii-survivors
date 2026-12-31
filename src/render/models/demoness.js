@@ -47,32 +47,52 @@ export function createDrawDemoness(rasterizer, pl) {
 		const hipZ = 19.8 + hover;
 
 		const isDesert = e.stage === 2;
+		const isNight = e.stage === 3;
 
-		// Палитра: Уровень 2 (пустынный оазис) — изумрудно-зелёная кожа, песочно-золотой шлейф и несколько пар зелёных крыльев
-		const skR = isDesert ? 74 : 208;
-		const skG = isDesert ? 168 : 46;
-		const skB = isDesert ? 78 : 38;
-		const skHiR = isDesert ? 112 : 236;
-		const skHiG = isDesert ? 204 : 72;
-		const skBHi = isDesert ? 104 : 56;
-		const blkR = isDesert ? 34 : 30;
-		const blkG = isDesert ? 52 : 32;
-		const blkB = isDesert ? 38 : 38;
-		const blkHiR = isDesert ? 56 : 54;
-		const blkHiG = isDesert ? 82 : 58;
-		const blkBHi = isDesert ? 58 : 68;
-		const gldR = 216,
-			gldG = 176,
-			gldB = 78;
-		const hairR = isDesert ? 36 : 28;
-		const hairG = isDesert ? 48 : 30;
-		const hairB = isDesert ? 32 : 36;
-		const wngR = isDesert ? 64 : 178;
-		const wngG = isDesert ? 176 : 32;
-		const wngB = isDesert ? 72 : 28;
-		const wngDarkR = isDesert ? 26 : 64;
-		const wngDarkG = isDesert ? 84 : 22;
-		const wngDarkB = isDesert ? 36 : 26;
+		// Палитра: Уровень 3 (ночь/зима) — тёмно-синяя кожа с фиолетовыми вставками, Уровень 2 — изумрудная, Уровень 1 — алая
+		const skR = isNight ? 36 : (isDesert ? 74 : 208);
+		const skG = isNight ? 58 : (isDesert ? 168 : 46);
+		const skB = isNight ? 124 : (isDesert ? 78 : 38);
+
+		const skHiR = isNight ? 58 : (isDesert ? 112 : 236);
+		const skHiG = isNight ? 88 : (isDesert ? 204 : 72);
+		const skBHi = isNight ? 168 : (isDesert ? 104 : 56);
+
+		const blkR = isNight ? 48 : (isDesert ? 34 : 30);
+		const blkG = isNight ? 24 : (isDesert ? 52 : 32);
+		const blkB = isNight ? 82 : (isDesert ? 38 : 38);
+
+		const blkHiR = isNight ? 88 : (isDesert ? 56 : 54);
+		const blkHiG = isNight ? 44 : (isDesert ? 82 : 58);
+		const blkBHi = isNight ? 142 : (isDesert ? 58 : 68);
+
+		const gldR = isNight ? 176 : 216;
+		const gldG = isNight ? 118 : 176;
+		const gldB = isNight ? 245 : 78;
+
+		const gldHiR = isNight ? 214 : 242;
+		const gldHiG = isNight ? 164 : 204;
+		const gldHiB = isNight ? 255 : 102;
+
+		const hairR = isNight ? 24 : (isDesert ? 36 : 28);
+		const hairG = isNight ? 20 : (isDesert ? 48 : 30);
+		const hairB = isNight ? 54 : (isDesert ? 32 : 36);
+
+		const wngR = isNight ? 44 : (isDesert ? 64 : 178);
+		const wngG = isNight ? 66 : (isDesert ? 176 : 32);
+		const wngB = isNight ? 148 : (isDesert ? 72 : 28);
+
+		const wngEdgeR = isNight ? 122 : wngR;
+		const wngEdgeG = isNight ? 58 : wngG;
+		const wngEdgeB = isNight ? 188 : wngB;
+
+		const wngDarkR = isNight ? 22 : (isDesert ? 26 : 64);
+		const wngDarkG = isNight ? 28 : (isDesert ? 84 : 22);
+		const wngDarkB = isNight ? 68 : (isDesert ? 36 : 26);
+
+		const eyeR = isNight ? 210 : 255;
+		const eyeG = isNight ? 110 : 196;
+		const eyeB = isNight ? 255 : 68;
 
 		// Таз
 		pBone(
@@ -92,7 +112,7 @@ export function createDrawDemoness(rasterizer, pl) {
 			12
 		);
 
-		// Ноги демонессы: длинные ноги с 3 золотыми кольцами-браслетами на голенях и тёмными копытцами
+		// Ноги демонессы: длинные ноги с 3 кольцами-браслетами на голенях и тёмными копытцами
 		for (let side = -1; side <= 1; side += 2) {
 			const rx = -s * side,
 				ry = c * side;
@@ -126,16 +146,16 @@ export function createDrawDemoness(rasterizer, pl) {
 				1.1 + hover * 0.2,
 				0.9,
 				0.65,
-				28,
-				36,
-				28,
+				isNight ? 24 : 28,
+				isNight ? 22 : 36,
+				isNight ? 48 : 28,
 				cx,
 				cy,
 				13
 			);
 		}
 
-		// Длинная юбка-шлейф с открытым разрезом спереди и золотыми узорами по низу
+		// Длинная юбка-шлейф с открытым разрезом спереди и узорами по низу
 		pBone(
 			dx0 - c * 1.2,
 			dy0 - s * 1.2,
@@ -243,7 +263,7 @@ export function createDrawDemoness(rasterizer, pl) {
 			14
 		);
 
-		// Массивный золотой пояс-броня на бёдрах
+		// Массивный пояс-броня на бёдрах
 		pBone(
 			dx0 + c * 0.4,
 			dy0 + s * 0.4,
@@ -260,9 +280,9 @@ export function createDrawDemoness(rasterizer, pl) {
 			cy,
 			14
 		);
-		pCell(dx0 + c * 2.8, dy0 + s * 2.8, hipZ + 0.5, 1.45, 1.25, 242, 204, 102, cx, cy, 14);
+		pCell(dx0 + c * 2.8, dy0 + s * 2.8, hipZ + 0.5, 1.45, 1.25, gldHiR, gldHiG, gldHiB, cx, cy, 14);
 
-		// Талия, грудь, открытый жилет-корсет и золотое ожерелье с медальоном
+		// Талия, грудь, открытый жилет-корсет и ожерелье с медальоном
 		const shZ = hipZ + 10.6;
 		const topX = dx0 + c * (0.7 + lunge * 0.2),
 			topY = dy0 + s * (0.7 + lunge * 0.2);
@@ -350,20 +370,20 @@ export function createDrawDemoness(rasterizer, pl) {
 			cy,
 			14
 		);
-		pCell(topX + c * 2.1, topY + s * 2.1, shZ - 1.2, 0.85, 0.85, gldR, gldG, gldB, cx, cy, 14);
+		pCell(topX + c * 2.1, topY + s * 2.1, shZ - 1.2, 0.85, 0.85, gldHiR, gldHiG, gldHiB, cx, cy, 14);
 
-		// Голова, золотая диадема на лбу, пышные волосы и высокие рога
+		// Голова, диадема на лбу, пышные волосы и высокие рога
 		pBone(hx, hy, headZ, hx + c * 0.2, hy + s * 0.2, headZ + 3.4, 1.85, 1.72, skR, skG, skB, cx, cy, 13);
-		pCell(hx + c * 1.85, hy + s * 1.85, headZ + 3.1, 0.9, 0.65, gldR, gldG, gldB, cx, cy, 14);
+		pCell(hx + c * 1.85, hy + s * 1.85, headZ + 3.1, 0.9, 0.65, gldHiR, gldHiG, gldHiB, cx, cy, 14);
 		pCell(
 			hx + c * 1.85 - s * 0.72,
 			hy + s * 1.85 + c * 0.72,
 			headZ + 2.3,
 			0.48,
 			0.48,
-			255,
-			196,
-			68,
+			eyeR,
+			eyeG,
+			eyeB,
 			cx,
 			cy,
 			14
@@ -374,9 +394,9 @@ export function createDrawDemoness(rasterizer, pl) {
 			headZ + 2.3,
 			0.48,
 			0.48,
-			255,
-			196,
-			68,
+			eyeR,
+			eyeG,
+			eyeB,
 			cx,
 			cy,
 			14
@@ -450,9 +470,9 @@ export function createDrawDemoness(rasterizer, pl) {
 				headZ + 7.6,
 				0.95,
 				0.65,
-				isDesert ? 28 : 58,
-				isDesert ? 64 : 24,
-				isDesert ? 32 : 26,
+				isNight ? 32 : (isDesert ? 28 : 58),
+				isNight ? 36 : (isDesert ? 64 : 24),
+				isNight ? 88 : (isDesert ? 32 : 26),
 				cx,
 				cy,
 				13
@@ -466,9 +486,9 @@ export function createDrawDemoness(rasterizer, pl) {
 				headZ + 11.8,
 				0.65,
 				0.2,
-				isDesert ? 168 : 232,
-				isDesert ? 236 : 118,
-				isDesert ? 86 : 44,
+				isNight ? 186 : (isDesert ? 168 : 232),
+				isNight ? 112 : (isDesert ? 236 : 118),
+				isNight ? 255 : (isDesert ? 86 : 44),
 				cx,
 				cy,
 				14
@@ -479,7 +499,6 @@ export function createDrawDemoness(rasterizer, pl) {
 		const wBaseX = topX - c * 1.2,
 			wBaseY = topY - s * 1.2,
 			wBaseZ = shZ - 1.2;
-
 		if (isDesert) {
 			// Уровень 2: 3 пары небольших изящных зелёных крыльев (6 крыльев веером)
 			const pairs = [
@@ -487,29 +506,23 @@ export function createDrawDemoness(rasterizer, pl) {
 				{ zOff: -0.6, span: 11.8, zLift: 2.2, phaseOff: -0.65, scale: 1.0 },
 				{ zOff: -3.4, span: 9.2, zLift: -3.2, phaseOff: -1.3, scale: 0.85 },
 			];
-
 			for (let p = 0; p < pairs.length; p++) {
 				const pr = pairs[p];
 				const pFlapMid = Math.sin(wingPhase + pr.phaseOff) * 2.6;
 				const pFlapTip = Math.sin(wingPhase + pr.phaseOff - 0.5) * 4.4;
 				const bz = wBaseZ + pr.zOff;
-
 				for (let side = -1; side <= 1; side += 2) {
 					const rx = -s * side,
 						ry = c * side;
-
 					const jX = wBaseX - c * 1.1 + rx * (pr.span * 0.48),
 						jY = wBaseY - s * 1.1 + ry * (pr.span * 0.48),
 						jZ = bz + pr.zLift * 0.7 + pFlapMid * 0.7;
-
 					const tipOutX = wBaseX - c * 1.8 + rx * pr.span,
 						tipOutY = wBaseY - s * 1.8 + ry * pr.span,
 						tipOutZ = bz + pr.zLift * 0.25 - 1.4 + pFlapTip;
-
 					const tipInX = wBaseX - c * 1.5 + rx * (pr.span * 0.55),
 						tipInY = wBaseY - s * 1.5 + ry * (pr.span * 0.55),
 						tipInZ = bz + pr.zLift * 0.15 - 2.6 + pFlapMid * 0.5;
-
 					pBone(
 						wBaseX,
 						wBaseY,
@@ -558,7 +571,6 @@ export function createDrawDemoness(rasterizer, pl) {
 						cy,
 						11
 					);
-					// Зелёная перепонка малого крыла
 					const mX = (wBaseX + jX + tipInX) / 3,
 						mY = (wBaseY + jY + tipInY) / 3,
 						mZ = (bz + jZ + tipInZ) / 3;
@@ -597,7 +609,7 @@ export function createDrawDemoness(rasterizer, pl) {
 				}
 			}
 		} else {
-			// Уровень 1: 2 больших алых кожистых крыла
+			// Уровень 1 (алые) и Уровень 3 (тёмно-синие с фиолетовыми внешними перепонками): 2 больших крыла
 			for (let side = -1; side <= 1; side += 2) {
 				const rx = -s * side,
 					ry = c * side;
@@ -638,9 +650,9 @@ export function createDrawDemoness(rasterizer, pl) {
 					j1Z + 2.2,
 					0.65,
 					0.25,
-					42,
-					20,
-					22,
+					isNight ? 168 : 42,
+					isNight ? 96 : 20,
+					isNight ? 245 : 22,
 					cx,
 					cy,
 					13
@@ -721,16 +733,16 @@ export function createDrawDemoness(rasterizer, pl) {
 					(tipMidZ + tipOuterZ) * 0.5 + 2.0,
 					2.4,
 					1.3,
-					wngR,
-					wngG,
-					wngB,
+					wngEdgeR,
+					wngEdgeG,
+					wngEdgeB,
 					cx,
 					cy,
 					9
 				);
 			}
 		}
-		// Изящные руки с золотыми браслетами и когтями (выпад когтями при атаке)
+		// Изящные руки с браслетами и когтями (выпад когтями при атаке)
 		const clawSwing = Math.sin(atk * Math.PI);
 		const sLx = topX - s * 3.3,
 			sLy = topY + c * 3.3;
@@ -803,9 +815,9 @@ export function createDrawDemoness(rasterizer, pl) {
 			hRz2 - 0.6,
 			0.45,
 			0.15,
-			24,
-			34,
-			24,
+			isNight ? 186 : 24,
+			isNight ? 112 : 34,
+			isNight ? 255 : 24,
 			cx,
 			cy,
 			14

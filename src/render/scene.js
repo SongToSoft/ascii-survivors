@@ -18,6 +18,7 @@ import { createDrawTree } from './models/tree.js';
 import { createDrawBoulder } from './models/boulder.js';
 import { createDrawPillar } from './models/pillar.js';
 import { createDrawPalm } from './models/palm.js';
+import { createDrawLichKnight } from './models/lich-knight.js';
 
 /** CPU-отрисовка сцены. Не изменяет состояние игровой симуляции. */
 export function createSceneRenderer(surface, CFG, state, world, effects) {
@@ -44,6 +45,7 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
 		drawBoulder = createDrawBoulder(rasterizer),
 		drawPillar = createDrawPillar(rasterizer),
 		drawPalm = createDrawPalm(rasterizer);
+	const drawLichKnight = createDrawLichKnight(rasterizer, pl);
 
 	const vTorch = [];
 	const aRip = [];
@@ -309,6 +311,10 @@ export function createSceneRenderer(surface, CFG, state, world, effects) {
 				const eWat = !isSnow && terrain(e.x, e.y) < waterThresh;
 				if (!eWat) pShadow(e.x, e.y, 18.2, 0.52, px, py);
 				drawAmunPriestess(e, px, py, eWat);
+			} else if (e.type === 'lich_knight') {
+				const eWat = !isSnow && terrain(e.x, e.y) < waterThresh;
+				if (!eWat) pShadow(e.x, e.y, 26.0, 0.58, px, py);
+				drawLichKnight(e, px, py, eWat);
 			} else {
 				pShadow(e.x, e.y, 6.2, 0.32, px, py);
 				drawBat(e, px, py);
